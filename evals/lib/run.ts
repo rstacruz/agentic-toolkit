@@ -81,7 +81,12 @@ async function runArm(arm: string, flags: string[], stage: string, prompt: strin
   try {
     await $`cp -R ${stage}/. ${cwd}/`;
     if (arm === "with_skill") {
-      await $`mkdir -p ${cwd}/.omp/skills && cp -R ${suite.skillSrc ?? `${REPO}/skills/${suite.skill}`} ${cwd}/.omp/skills/`;
+      const src = suite.skillSrc
+        ? suite.skillSrc.startsWith("/")
+          ? suite.skillSrc
+          : `${REPO}/${suite.skillSrc}`
+        : `${REPO}/skills/${suite.skill}`;
+      await $`mkdir -p ${cwd}/.omp/skills/${suite.skill} && cp -R ${src}/. ${cwd}/.omp/skills/${suite.skill}/`;
       skillDigest = await treeHash(`${cwd}/.omp/skills/${suite.skill}`);
     }
     const before = await hashFiles(cwd); // after setup, so the injected skill never counts as a change

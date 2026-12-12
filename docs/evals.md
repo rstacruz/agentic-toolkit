@@ -114,6 +114,30 @@ Dry run: the agent lists antipatterns in a frozen `prose.md` as `outputs/issues.
 
 Two further `/cook` cases (no multi-PR fan-out): `supplied-plan` implements a given plan file without regenerating or polishing it, and `verify-fixes-rerun` requires a second implement + autofix after `verify-locally` reports a surviving bug.
 
+## Ablations
+
+A variant is a rewritten `SKILL.md` (same `name:`) kept out of `skills/`:
+`evals/<skill>-variants/<variant>/SKILL.md`. A wrapper suite
+(`evals/<skill>-<variant>/suite.ts`) spreads the base suite and overrides
+`skillSrc` (repo-relative); its `fixtures/` and `preamble.md` symlink to the
+base suite's. Results land in `.workspace/<skill>-<variant>/iteration-N/`.
+Compare with-skill absolute scores against the full skill's baseline — that,
+not the delta, is the ablation signal.
+
+Iteration-1 results (Ember runner, Iceman judge where criteria exist):
+
+| Variant | With-skill | vs full skill |
+|---|---|---|
+| `cook` catalogue (toolbox: Goals + routine contracts, no Workflow) | 26/26, format 17/19 | ties full (26/26, 19/19); loses only reframe-first ×2 |
+| `cook` goals-only | 23/26, format 13/19 | loses verify loop, trim/deslop/handover order, reroute |
+| `atk-autofix` goals-only | 52/59, format 15/17 | full is 136/137 behavior (iter 2); loses discussion replies, no-rerun discipline, merge-base-first |
+
+Verdict: the toolbox shape (pamcode Goals + `### <name>()` contracts, no
+`begin()` workflow) matches the rigid workflow for `/cook`; goals-only
+drops procedural ordering in both skills and discussion handling in
+`/atk-autofix`. Deterministic rendering (H3) is covered by unit tests, not
+these dry runs — the sandbox cannot execute scripts.
+
 ## Adding a suite
 
 1. Create `evals/<skill>/suite.ts` with `defineSuite()` from `lib/suite.ts`: the output file, a `parse` function, tools, `maxCost` and cases.

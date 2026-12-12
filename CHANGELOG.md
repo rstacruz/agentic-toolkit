@@ -36,9 +36,18 @@
   as-is, a verify-locally finding loops back through implement+autofix, the
   full default pipeline runs trim/deslop/handover, review requests reroute,
   and `--plan --interactive` pauses between plan and implement.
+- Ablation variants (`evals/cook-variants`, `evals/atk-autofix-variants` with
+  `cook-goals`, `cook-catalogue`, `atk-autofix-goals` wrapper suites): toolbox
+  and goals-only rewrites of `/cook`, goals-only `/atk-autofix`, graded by the
+  existing suites via `skillSrc`. The toolbox variant ties the full workflow;
+  goals-only loses procedural ordering in both skills.
 
 ### Changed
 
+- `/atk-autofix` step 9 renders its summary report via
+  `skills/atk-autofix/scripts/report.py` (dispositions JSON in, comment
+  markdown out, unit-tested), template as fallback. Harness `skillSrc` now
+  accepts repo-relative paths.
 - `/atk-autofix`'s Workflow now opens with the non-negotiables in order
   (merge base first … summary report last). The Ember baseline scored
   behavior 45/45 but format 7/12 — the sequence and report were being
