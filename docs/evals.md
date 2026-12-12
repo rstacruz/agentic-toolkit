@@ -109,6 +109,39 @@ Dry run: the agent lists antipatterns in a frozen `prose.md` as `outputs/issues.
 
 Two further `/cook` cases (no multi-PR fan-out): `supplied-plan` implements a given plan file without regenerating or polishing it, and `verify-fixes-rerun` requires a second implement + autofix after `verify-locally` reports a surviving bug.
 
+## Baselines
+
+Iteration 1 of the three original suites on free models (runner
+`opencode-go/muse-ember-1.1-free`, judge `opencode-go/iceman-contributor-free`,
+1 pair per case, 2026-12-12). Results live in gitignored
+`evals/.workspace/<skill>/iteration-1/report.json`; these numbers are the
+reference for future comparisons — re-run with the same model pair before
+comparing across pairs.
+
+| Suite | Overall delta | Shape |
+|---|---|---|
+| `/atk-autofix` | +30% | 5 of 12 cases at +0% (both arms pass every check) |
+| `/atk-plan` | +34% | case criteria +0%, suite criteria +56% |
+| `/pr-review-guide` | +56% | with-skill misses only the no-repeated-facts criterion |
+
+Audit notes from these runs:
+
+- `/atk-autofix` cases at +0% on Ember: `coderabbit-nitpicks-injection`,
+  `flaky-only-blocker`, `base-already-fixed`, `prior-dispositions`,
+  `outside-diff-bug`. They discriminate against Claude-class baselines
+  (their origin) but not this one; treat them as regression pins unless
+  hardened. `fork-approval` (+100%) and `env-approval-gate` (+67%)
+  discriminate strongly.
+- `/atk-plan`'s per-case decision criteria don't separate the arms on
+  Ember (both make the calls); the suite-wide presentation criteria
+  (rejected alternatives, what-goes-wrong, decisions collected) carry the
+  delta, and with-skill format checks pass 100%.
+- Free-model runs occasionally stall (one `atk-plan` arm ran >12min before
+  completing on retry); `--max-cost` never binds at $0/run, so wrap runs
+  in `timeout` for unattended batches.
+- Skills with no suite yet: `/atk-code-review`, `/polish-plan`,
+  `/polish-implementation`, `/pr-risk-assessment`, `/triangulate-plan`.
+
 ## Adding a suite
 
 1. Create `evals/<skill>/suite.ts` with `defineSuite()` from `lib/suite.ts`: the output file, a `parse` function, tools, `maxCost` and cases.
