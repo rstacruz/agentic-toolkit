@@ -288,6 +288,8 @@ bash <SKILL_DIR>/scripts/wait-for-activity.sh [number] --timeout 600
 
 Create or update the report when fixes, review-body dispositions or blockers exist, even if no fix was applied. Include each body finding's source review URL, normalized issue digest, disposition and commit or reason, so later runs can avoid repeating work. Do not include raw prompts or secrets. If `gh pr comment` fails, output the summary inline as fallback. If self review hit its 4-pass cap while still finding new issues, say so and recommend another `--reviewers self` run.
 
+Render it deterministically: save the dispositions as JSON (`{"title": "...", "items": [{"url": "...", "summary": "...", "action": "fixed|merged|skipped|needs-discussion|blocked", "commit": "<sha when fixed/merged>", "digest": "<review-body findings>", "thread": "PRRT_x"}]}`), run `python3 <skill-dir>/scripts/report.py < dispositions.json`, and post its stdout verbatim. The template below is the fallback when the script cannot run.
+
 ```sh
 gh pr comment [number] --body "$(cat <<'EOF'
 ### ☑️ Autofix: {title; 8 words max}

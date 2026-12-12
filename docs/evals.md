@@ -114,6 +114,44 @@ Dry run: the agent lists antipatterns in a frozen `prose.md` as `outputs/issues.
 
 Two further `/cook` cases (no multi-PR fan-out): `supplied-plan` implements a given plan file without regenerating or polishing it, and `verify-fixes-rerun` requires a second implement + autofix after `verify-locally` reports a surviving bug.
 
+## Ablations
+
+A variant is a rewritten `SKILL.md` (same `name:`) kept out of `skills/`:
+`evals/<skill>-variants/<variant>/SKILL.md`. A wrapper suite
+(`evals/<skill>-<variant>/suite.ts`) spreads the base suite and overrides
+`skillSrc` (repo-relative); its `fixtures/` and `preamble.md` symlink to the
+base suite's. Results land in `.workspace/<skill>-<variant>/iteration-N/`.
+Compare with-skill absolute scores against the full skill's baseline — that,
+not the delta, is the ablation signal.
+
+Iteration-1 results (Ember runner, Iceman judge where criteria exist):
+
+| Variant | With-skill | vs full skill |
+|---|---|---|
+| `cook` catalogue (toolbox: Goals + routine contracts, no Workflow) | 26/26, format 17/19 | ties full (26/26, 19/19); loses only reframe-first ×2 |
+| `cook` goals-only | 23/26, format 13/19 | loses verify loop, trim/deslop/handover order, reroute |
+| `atk-autofix` goals-only | 52/59, format 15/17 | full is 136/137 behavior (iter 2); loses discussion replies, no-rerun discipline, merge-base-first |
+| `cook` minus Goals section | 26/26, format 16/19 | ties full behavior; loses worktree→draft-PR ordering ×3 |
+| `cook` minus end-of-run checklist | 26/26, format 19/19 | ties full exactly — checklist is not load-bearing (the loop wording carries it) |
+| `atk-autofix` catalogue (toolbox) | 53/59, format 12/17 | recovers rerun discipline only; still loses discussion replies, human-review stop, merge-base-first |
+| `atk-autofix` minus Non-negotiables line | 66/66 (4-case subset ×3), format firstActionIs 4/6 | behavior ties; merge-base-first regresses (full: 6/6) |
+
+Verdict: the toolbox shape (pamcode Goals + `### <name>()` contracts, no
+`begin()` workflow) matches the rigid workflow for `/cook`; goals-only
+drops procedural ordering in both skills and discussion handling in
+`/atk-autofix`. Deterministic rendering (H3) is covered by unit tests, not
+these dry runs — the sandbox cannot execute scripts.
+
+Round 2 (surgical removals from the full skills): `/cook`'s Goals section
+and the `implement()` checklist are both non-load-bearing — the explicit
+workflow alone scores identically. `/atk-autofix` is the opposite: neither
+goals-only nor toolbox shape preserves its loop discipline, and removing
+its one-line Non-negotiables checklist measurably regresses
+merge-base-first ordering. Asymmetry hypothesis: `/cook`'s workflow is
+mostly linear sequencing a model infers anyway; `/atk-autofix`'s is a
+state machine (pre-check classification, pending/stale reviewer rules)
+whose branches a catalogue summary drops.
+
 ## Adding a suite
 
 1. Create `evals/<skill>/suite.ts` with `defineSuite()` from `lib/suite.ts`: the output file, a `parse` function, tools, `maxCost` and cases.
