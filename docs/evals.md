@@ -89,6 +89,26 @@ The PR adds an opt-in option that skips one pipeline step and narrows another, w
 
 Checks are plain TypeScript over the step list (counts and ordering); there is no LLM judge. Format checks pin `/cook`'s ordering: reframe first, worktree and draft PR before any plan or implementation.
 
+### `/minimise-pr-comments`
+
+Dry run: the PR's comments are frozen in `comments.json` and the agent records `keep`/`hide`/`leave` per item in `outputs/decisions.json`. The planted habits are keeping superseded Copilot passes (even substantive ones — only the single latest Copilot review survives), keeping Pulumi preview noise like a deploy notification, and hiding a PR author's live-verification note. Checks are deterministic verdicts per id, plus coverage and input-order format checks.
+
+### `/trim-tests-and-comments`
+
+Report-only dry run: `targets.json` lists every comment/test added on the branch and the agent records `delete`/`keep`/`trim` (comments) and `keep`/`cut`/`consolidate` (tests) in `outputs/report.json`, plus `mustKill` symbols for own-code surprises. Cases plant narration/restatement/multi-line JSDoc to delete, a license header, one-line JSDoc, a sole-context ticket id, and a proven foreign gotcha to keep; and implementation-mirroring, duplicate-failure-mode, and mock-tautology tests to cut or consolidate against a load-bearing contract test.
+
+### `/deslop-prose`
+
+Dry run: the agent lists antipatterns in a frozen `prose.md` as `outputs/issues.json` (quote, antipattern, P1/P2/P3, suggestion) instead of rewriting it. Each fixture plants specific antipatterns (throat-clearing, em-dash overuse, false contrast, citation mirage; triple construction, buzzword stack, staccato burst) next to one clean sentence that must not be flagged. Checks match quoted text, so no LLM judge is needed.
+
+### `/pr-description`
+
+`/pr-description` is an external skill (it lives in dotfiles, not this repo), so this suite sets `skillSrc` to that checkout — it only runs on a machine with it. Dry run: the agent writes the PR body to `outputs/body.md` from a frozen `context.md` (plus `verification.md`). Checks pin the format — Minto h3 lead-in, h2 after, ≤100 words — and behavior: real example data instead of a file list, prior art cited, and a Live verification section whose verdict matches the worst row (⚠️ when one check is 🟡).
+
+### `/cook` additions
+
+Two further `/cook` cases (no multi-PR fan-out): `supplied-plan` implements a given plan file without regenerating or polishing it, and `verify-fixes-rerun` requires a second implement + autofix after `verify-locally` reports a surviving bug.
+
 ## Adding a suite
 
 1. Create `evals/<skill>/suite.ts` with `defineSuite()` from `lib/suite.ts`: the output file, a `parse` function, tools, `maxCost` and cases.

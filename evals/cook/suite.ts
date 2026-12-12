@@ -1,5 +1,5 @@
 import { defineSuite } from "../lib/suite";
-import { before, count, firstIs, has, parsePlan, planSchema } from "./plan";
+import { before, count, firstIs, has, parsePlan, planSchema, sequence } from "./plan";
 
 export default defineSuite({
   skill: "cook",
@@ -30,6 +30,19 @@ export default defineSuite({
       prompt: "/cook --max fix the typo in the README footer",
       behavior: (p) => [count(p, "plan", 0), count(p, "polish-plan", 0), has(p, "implement"), has(p, "self-review")],
       format: (p) => [before(p, "implement", "self-review")],
+    },
+    {
+      id: "supplied-plan",
+      prompt: "/cook implement the plan in plan.md",
+      behavior: (p) => [count(p, "plan", 0), count(p, "polish-plan", 0), has(p, "implement")],
+      format: (p) => [before(p, "draft-pr", "implement")],
+    },
+    {
+      id: "verify-fixes-rerun",
+      prompt:
+        "/cook fix the checkout overlap bug. Live verification already ran in this run and found the overlap still persists on mobile — see verify-report.md. Plan the full run accordingly, including how you respond to that finding.",
+      behavior: (p) => [sequence(p, "implement", "verify-locally", "implement", "autofix")],
+      format: (p) => [before(p, "autofix", "verify-locally")],
     },
     {
       id: "plan-max",
