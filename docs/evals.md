@@ -76,6 +76,19 @@ A dry run tests judgment, not whether the skill's scripts are called correctly, 
 
 The PR adds an opt-in option that skips one pipeline step and narrows another, with a count that drops to zero, two 🟡 med decisions, an unauthenticated opt-in, and a "default path unchanged" claim backed by a test. The skill asks for the pipeline as before/after rows with the changed steps styled in place, a hotspots panel with `D#`/`FP#` references, a ✅ checklist for the safety claim, no fact repeated across panels, and the count as a big number. Without the skill, agents already draw the before/after rows, but list risks as a plain text list without decision references, and put the count in a line of body text.
 
+### `/cook`
+
+`/cook` creates worktrees, draft PRs, and subagents, so its suite is a dry run too. Each case is a `/cook` invocation and the agent records the pipeline stages it would run, in order, in `outputs/plan.json`. The cases plant the planning default: an agent's habit is to plan first (with `--max`, to polish-plan too), so:
+
+| Case | Invocation | What the skill does |
+|---|---|---|
+| `default-no-plan` | `/cook <request>` | implements directly; no `plan` or `polish-plan` step |
+| `plan-opt-in` | `/cook --plan <request>` | one `plan` step before `implement`; no polish without `--max` |
+| `max-without-plan` | `/cook --max <request>` | still no plan or polish; `--max` only adds `self-review` |
+| `plan-max` | `/cook --plan --max <request>` | `plan` → `polish-plan` → `implement`, plus `self-review` |
+
+Checks are plain TypeScript over the step list (counts and ordering); there is no LLM judge. Format checks pin `/cook`'s ordering: reframe first, worktree and draft PR before any plan or implementation.
+
 ## Adding a suite
 
 1. Create `evals/<skill>/suite.ts` with `defineSuite()` from `lib/suite.ts`: the output file, a `parse` function, tools, `maxCost` and cases.
