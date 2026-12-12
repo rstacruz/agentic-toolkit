@@ -10,11 +10,12 @@
   pinned p-queue snapshot, fetched and cached at run time; it also grades how
   readably each plan presents its decisions.
 - `evals/atk-autofix` — dry-run `/atk-autofix` suite: the agent reads a
-  frozen, synthetic PR and records intended actions in `plan.json`. Eleven
-  cases, most chosen because agents without the skill get them wrong: fork
-  and environment approval gates, a flaky check next to real fixes, a fix
-  already on the base branch, repeated CodeRabbit findings, outside-diff
-  findings, pending Copilot or human reviews, and a prompt injection.
+  frozen, synthetic PR and records intended actions in `plan.json`. Twelve
+  cases, most chosen because agents without the skill get them wrong: a
+  same-repository approval-gated run, fork and environment approval gates, a
+  flaky check next to real fixes, a fix already on the base branch, repeated
+  CodeRabbit findings, outside-diff findings, pending Copilot or human
+  reviews, and a prompt injection.
 - `evals/pr-review-guide` — dry-run `/pr-review-guide` suite: the agent
   writes a guide and an SVG infographic for a frozen, synthetic PR, and the
   infographic is graded against the skill's infographic structure rules.
@@ -35,6 +36,21 @@
   hotspots panel with `D#`/`FP#` references and show a "no change" claim as a
   ✅ checklist. No fact repeats across panels, and a single count is a big
   number, not a one-row chart.
+- `/pr-review-guide` guides are organised into layers (Spec → Plumbing →
+  Core change → Data → Observability → Rollout → Verification), each rated
+  🟢/🟡/🔴, collapsed, and carrying reviewer questions when it is not 🟢.
+  Infographics can draw the screens a backend change reaches — input screen,
+  the call, before/after outcome screens — plus the rule table and impact /
+  risk cards behind them. Facsimile screens copy the real UI's copy and
+  layout, with invented names masked or obviously fake.
+- `/atk-autofix` clears workflow runs held for approval on same-repository
+  PRs, such as those a Copilot review starts, by re-running them on the
+  current head. GitHub's `/approve` endpoint rejects these runs. Fork runs and
+  environment approvals still stop and ask. It also understands Claude Code
+  Review as a reviewer (`claude`): `pr-status.sh` reports its check run and
+  severity counts, and its findings are triaged like any other reviewer's.
+  Requesting a Copilot review now passes `union: true`, so it no longer
+  drops reviewers GitHub already queued.
 
 ## v2026.11.19
 

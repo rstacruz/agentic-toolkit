@@ -410,6 +410,74 @@ print_coderabbit_status() {
   ' 2>/dev/null || true
 }
 
+# Claude Code Review (managed service): inline findings come from the `claude` bot;
+# the per-commit "Claude Code Review" check run is the completion signal.
+fetch_claude() {
+  claude_review=$(echo "$gql_data" | jq -c '
+    [.data.repository.pullRequest.reviews.nodes[]?
+     | select((.author.login // "" | ascii_downcase) | IN("claude", "claude[bot]"))
+     | select(.isMinimized == false and .state != "DISMISSED")]
+    | sort_by(.submittedAt) | last // empty
+  ' 2>/dev/null)
+  claude_check=""
+  claude_check_ok=false
+  [[ -n "$head_oid" ]] || return 0
+  claude_check=$(gh api "repos/$REPO_NWO/commits/$head_oid/check-runs?check_name=Claude%20Code%20Review" --jq '
+    [.check_runs[] | select(.app.slug == "claude")] | sort_by(.started_at // "") | last // empty
+    | {status, conclusion, url: .html_url, title: (.output.title // ""), text: (.output.text // ""),
+       severity: ((.output.text // "") | split("\n") | last
+         | (scan("^<!-- bughunter-severity: (.*) -->$")[0] | fromjson)? // null)}
+  ' 2>/dev/null) && claude_check_ok=true
+}
+
+print_claude_status() {
+  local status conclusion title normal nit pre counts
+  if [[ "$gql_complete" != "true" ]]; then
+    print_status "$WARN" "Claude unknown" "$gql_problem"
+    return
+  elif [[ "$claude_check_ok" != "true" ]]; then
+    print_status "$WARN" "Claude unknown" "check runs unavailable"
+    return
+  elif [[ -z "$claude_check" ]]; then
+    if [[ -n "$claude_review" ]]; then
+      print_status "$WARN" "Claude stale" "reviewed an older commit; no review on the current head"
+    else
+      print_status "$INFO" "No Claude review"
+    fi
+    return
+  fi
+
+  status=$(echo "$claude_check" | jq -r '.status // ""')
+  conclusion=$(echo "$claude_check" | jq -r '.conclusion // ""')
+  title=$(echo "$claude_check" | jq -r '.title')
+  if [[ "$status" != "completed" ]]; then
+    print_status "$PENDING" "Claude pending" "${title:-review $status}"
+    return
+  fi
+  case "$conclusion" in
+    neutral|success|skipped) ;;
+    *) print_status "$WARN" "Claude review ${conclusion:-unknown}" "${title:-no review result}"; return ;;
+  esac
+
+  if [[ "$title" == "Code review not repeated"* ]]; then
+    print_status "$FAIL" "Claude: earlier Important findings open" "$title"
+  elif [[ "$title" == *"no new changes" ]]; then
+    print_status "$OK" "Claude reviewed" "$title"
+  elif echo "$claude_check" | jq -e '.severity == null' >/dev/null; then
+    print_status "$WARN" "Claude reviewed" "no severity line; treat as no verdict"
+  else
+    IFS=$'\x1f' read -r normal nit pre < <(echo "$claude_check" | jq -r '.severity | [.normal // 0, .nit // 0, .pre_existing // 0] | map(tostring) | join("\u001f")')
+    counts="${normal} important, ${nit} nit, ${pre} pre-existing"
+    if [[ "$normal" -gt 0 ]]; then
+      print_status "$FAIL" "Claude: Important findings" "$counts"
+    else
+      print_status "$OK" "Claude reviewed" "$counts"
+    fi
+  fi
+  # Details table also lists findings GitHub didn't accept as inline comments.
+  echo "$claude_check" | jq -r '.text | split("\n") | map(select(startswith("<!-- bughunter-severity") | not)) | map("  " + .) | join("\n")'
+}
+
 relative_time() {
   [[ -z "$1" ]] && { echo "unknown"; return; }
   local input="${1%Z}"      # strip trailing Z
@@ -547,6 +615,7 @@ print_merge_status() {
 
     print_copilot_status
     print_coderabbit_status
+    print_claude_status
     print_atk_review_status
 
     if [[ "$gql_complete" != "true" ]]; then
@@ -570,6 +639,7 @@ main() {
   fetch_pr_data || exit 1
   fetch_repo_nwo || exit 1
   fetch_graphql
+  fetch_claude
   fetch_checks
   # Title header (three echo lines, inline — too small to abstract)
   echo
