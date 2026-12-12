@@ -40,7 +40,9 @@
   `cook-goals`, `cook-catalogue`, `atk-autofix-goals` wrapper suites): toolbox
   and goals-only rewrites of `/cook`, goals-only `/atk-autofix`, graded by the
   existing suites via `skillSrc`. The toolbox variant ties the full workflow;
-  goals-only loses procedural ordering in both skills.
+  goals-only loses procedural ordering in both skills. Round 2 (surgical
+  removals): `/cook` minus Goals and minus its end-of-run checklist both tie
+  the full skill; `/atk-autofix` toolbox and minus-Non-negotiables do not.
 
 ### Changed
 

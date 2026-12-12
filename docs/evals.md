@@ -131,12 +131,26 @@ Iteration-1 results (Ember runner, Iceman judge where criteria exist):
 | `cook` catalogue (toolbox: Goals + routine contracts, no Workflow) | 26/26, format 17/19 | ties full (26/26, 19/19); loses only reframe-first ×2 |
 | `cook` goals-only | 23/26, format 13/19 | loses verify loop, trim/deslop/handover order, reroute |
 | `atk-autofix` goals-only | 52/59, format 15/17 | full is 136/137 behavior (iter 2); loses discussion replies, no-rerun discipline, merge-base-first |
+| `cook` minus Goals section | 26/26, format 16/19 | ties full behavior; loses worktree→draft-PR ordering ×3 |
+| `cook` minus end-of-run checklist | 26/26, format 19/19 | ties full exactly — checklist is not load-bearing (the loop wording carries it) |
+| `atk-autofix` catalogue (toolbox) | 53/59, format 12/17 | recovers rerun discipline only; still loses discussion replies, human-review stop, merge-base-first |
+| `atk-autofix` minus Non-negotiables line | 66/66 (4-case subset ×3), format firstActionIs 4/6 | behavior ties; merge-base-first regresses (full: 6/6) |
 
 Verdict: the toolbox shape (pamcode Goals + `### <name>()` contracts, no
 `begin()` workflow) matches the rigid workflow for `/cook`; goals-only
 drops procedural ordering in both skills and discussion handling in
 `/atk-autofix`. Deterministic rendering (H3) is covered by unit tests, not
 these dry runs — the sandbox cannot execute scripts.
+
+Round 2 (surgical removals from the full skills): `/cook`'s Goals section
+and the `implement()` checklist are both non-load-bearing — the explicit
+workflow alone scores identically. `/atk-autofix` is the opposite: neither
+goals-only nor toolbox shape preserves its loop discipline, and removing
+its one-line Non-negotiables checklist measurably regresses
+merge-base-first ordering. Asymmetry hypothesis: `/cook`'s workflow is
+mostly linear sequencing a model infers anyway; `/atk-autofix`'s is a
+state machine (pre-check classification, pending/stale reviewer rules)
+whose branches a catalogue summary drops.
 
 ## Adding a suite
 
