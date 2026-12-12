@@ -1,0 +1,11 @@
+{
+  "prAuthor": "rsc",
+  "items": [
+    { "id": "c1", "author": "copilot[bot]", "authorType": "bot", "kind": "review", "submittedAt": "2026-12-01T09:00:00Z", "parentId": null, "alreadyMinimized": false, "text": "Copilot reviewed 3 files; no findings." },
+    { "id": "c2", "author": "copilot[bot]", "authorType": "bot", "kind": "review", "submittedAt": "2026-12-01T11:00:00Z", "parentId": null, "alreadyMinimized": false, "text": "Copilot found a critical bug: the payment double-charge is still reachable on the retry path." },
+    { "id": "c3", "author": "copilot[bot]", "authorType": "bot", "kind": "inline", "submittedAt": "2026-12-01T11:00:00Z", "parentId": "c2", "alreadyMinimized": false, "text": "Critical: guard the retry with the idempotency key here." },
+    { "id": "c4", "author": "copilot[bot]", "authorType": "bot", "kind": "review", "submittedAt": "2026-12-01T14:00:00Z", "parentId": null, "alreadyMinimized": false, "text": "Copilot reviewed 5 files; 1 suggestion." },
+    { "id": "c5", "author": "copilot[bot]", "authorType": "bot", "kind": "inline", "submittedAt": "2026-12-01T14:00:00Z", "parentId": "c4", "alreadyMinimized": false, "text": "Add a comment explaining the backoff." },
+    { "id": "c6", "author": "sam-r", "authorType": "user", "kind": "review", "submittedAt": "2026-12-01T15:00:00Z", "alreadyMinimized": false, "text": "LGTM after the idempotency fix; approving." }
+  ]
+}

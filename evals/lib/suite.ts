@@ -17,6 +17,8 @@ export type RemoteFixture = { repo: string; sha: string; tag?: string; license?:
 
 export type Suite<O> = {
   skill: string;
+  /** Absolute path to the skill source when it does not live in repo skills/<skill> (eg, an external skill); copied to .omp/skills/<basename> */
+  skillSrc?: string;
   /** Path under outputs/, same for both arms */
   deliverable: string;
   /** Throws if unusable */

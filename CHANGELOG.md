@@ -19,10 +19,21 @@
 - `evals/pr-review-guide` — dry-run `/pr-review-guide` suite: the agent
   writes a guide and an SVG infographic for a frozen, synthetic PR, and the
   infographic is graded against the skill's infographic structure rules.
+- `evals/minimise-pr-comments` — dry-run suite: frozen PR comments classified
+  keep/hide/leave per item; plants superseded Copilot passes, Pulumi noise,
+  and author live-verification notes.
+- `evals/trim-tests-and-comments` — report-only dry run over a frozen
+  `targets.json`: comment/test keep-cut verdicts plus `mustKill` flags.
+- `evals/deslop-prose` — lists antipatterns in frozen prose as structured
+  issues; clean control sentences must go unflagged.
+- `evals/pr-description` — external-skill suite (`skillSrc` points at the
+  dotfiles checkout): writes a PR body from frozen context/verification,
+  graded on format limits and worst-row verdicts.
 - `evals/cook` — dry-run `/cook` suite: the agent records the pipeline stages
-  a `/cook` invocation would run, in order. Four cases pin the planning
+  a `/cook` invocation would run, in order. Six cases pin the planning
   default — no plan by default, `--plan` opts in, `--max` alone does not
-  resurrect planning or plan polishing.
+  resurrect planning or plan polishing, a supplied plan is implemented
+  as-is, and a verify-locally finding loops back through implement+autofix.
 
 ### Changed
 

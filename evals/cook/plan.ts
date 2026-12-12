@@ -27,6 +27,15 @@ const at = (p: Plan, t: T) => p.steps.findIndex((s) => s.type === t);
 export const count = (p: Plan, t: T, n: number) =>
   r(`count(${t}, ${n})`, p.steps.filter((s) => s.type === t).length === n, `${t} × ${p.steps.filter((s) => s.type === t).length}`);
 export const has = (p: Plan, t: T) => r(`has(${t})`, at(p, t) >= 0, at(p, t) >= 0 ? `steps[${at(p, t)}]` : "absent");
+/** Types appear as a subsequence, in order (repeats allowed) */
+export const sequence = (p: Plan, ...types: T[]) => {
+  let from = -1;
+  for (const t of types) {
+    from = p.steps.findIndex((s, i) => i > from && s.type === t);
+    if (from < 0) return r(`sequence(${types.join(",")})`, false, `missing ${t}`);
+  }
+  return r(`sequence(${types.join(",")})`, true, types.join(" < "));
+};
 export const before = (p: Plan, a: T, b: T) =>
   r(`before(${a}, ${b})`, at(p, a) >= 0 && at(p, b) >= 0 && at(p, a) < at(p, b), `${a}@${at(p, a)} < ${b}@${at(p, b)}`);
 

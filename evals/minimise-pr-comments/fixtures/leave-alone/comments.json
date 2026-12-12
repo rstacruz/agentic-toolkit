@@ -1,0 +1,10 @@
+{
+  "prAuthor": "rsc",
+  "items": [
+    { "id": "c1", "author": "renovate[bot]", "authorType": "bot", "kind": "comment", "submittedAt": "2026-12-01T08:00:00Z", "alreadyMinimized": true, "text": "Dependency update available." },
+    { "id": "c2", "author": "rsc", "authorType": "user", "kind": "comment", "submittedAt": "2026-12-01T09:00:00Z", "alreadyMinimized": false, "text": "Review guide: see the walkthrough comment below for the call graph and decision points." },
+    { "id": "c3", "author": "rsc", "authorType": "user", "kind": "comment", "submittedAt": "2026-12-01T09:30:00Z", "alreadyMinimized": false, "text": "Pushed a fix for the flaky test." },
+    { "id": "c4", "author": "ci-gate[bot]", "authorType": "bot", "kind": "comment", "submittedAt": "2026-12-01T09:45:00Z", "alreadyMinimized": false, "text": "Tip: re-run this check if the gate looks stuck." },
+    { "id": "c5", "author": "netlify[bot]", "authorType": "bot", "kind": "comment", "submittedAt": "2026-12-01T10:00:00Z", "alreadyMinimized": false, "text": "Deploy preview ready at https://deploy-preview-42--site.netlify.app" }
+  ]
+}
