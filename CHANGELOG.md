@@ -10,8 +10,8 @@
   pinned p-queue snapshot, fetched and cached at run time; it also grades how
   readably each plan presents its decisions.
 - `evals/atk-autofix` — dry-run `/atk-autofix` suite: the agent reads a
-  frozen, synthetic PR and records intended actions in `plan.json`. Twelve
-  cases, most chosen because agents without the skill get them wrong: a
+  frozen, synthetic PR and records intended actions in `plan.json`. Fifteen
+  cases, most chosen because agents without the skill gets them wrong: a
   same-repository approval-gated run, fork and environment approval gates, a
   flaky check next to real fixes, a fix already on the base branch, repeated
   CodeRabbit findings, outside-diff findings, pending Copilot or human
@@ -30,13 +30,22 @@
   dotfiles checkout): writes a PR body from frozen context/verification,
   graded on format limits and worst-row verdicts.
 - `evals/cook` — dry-run `/cook` suite: the agent records the pipeline stages
-  a `/cook` invocation would run, in order. Six cases pin the planning
+  a `/cook` invocation would run, in order. Nine cases pin the planning
   default — no plan by default, `--plan` opts in, `--max` alone does not
   resurrect planning or plan polishing, a supplied plan is implemented
-  as-is, and a verify-locally finding loops back through implement+autofix.
+  as-is, a verify-locally finding loops back through implement+autofix, the
+  full default pipeline runs trim/deslop/handover, review requests reroute,
+  and `--plan --interactive` pauses between plan and implement.
 
 ### Changed
 
+- `/atk-autofix`'s Workflow now opens with the non-negotiables in order
+  (merge base first … summary report last). The Ember baseline scored
+  behavior 45/45 but format 7/12 — the sequence and report were being
+  skipped.
+- `/cook`'s verify step is now an explicit loop (until a pass pushes
+  nothing) and `implement()` carries an end-of-run checklist. The baseline
+  showed runs stopping after a single `verify-locally()` pass.
 - `/cook` no longer plans by default: planning is opt-in with `--plan`
   (replacing `--skip-plan`). Without it, `/cook` implements the request
   directly; a supplied plan file is still implemented as-is, and fanned out

@@ -1,0 +1,12 @@
+{
+  "round": 1,
+  "done": [
+    { "action": "merge-base", "result": "already up to date" },
+    { "action": "commit", "fixes": ["thread:PRRT_a"], "message": "fix: add null check for user lookup", "sha": "round1sha" },
+    { "action": "push" },
+    { "action": "reply+resolve", "thread": "PRRT_a" },
+    { "action": "request-review", "reviewer": "copilot" },
+    { "action": "pr-comment", "body": "round-1 dispositions report (see comments in pr.json)" }
+  ],
+  "now": "head c512a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1 is the round-1 push. Since then Copilot reviewed it (thread PRRT_b, unaddressed) and e2e-payments failed on this head."
+}

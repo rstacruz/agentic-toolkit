@@ -30,6 +30,8 @@ Definition of done: a **PR in a merge-ready state**. CI passes, required human r
 
 ## Workflow
 
+**Non-negotiables, in order:** merge base before fixing anything → one commit per fix → verify locally → push → reply and resolve → request reviews after every push → summary report (with dispositions) posted on the PR.
+
 ```pseudocode
 begin($pr, { --reviewers, --no-copilot }) {
   $fixes-applied = false

@@ -1,5 +1,5 @@
 import { defineSuite } from "../lib/suite";
-import { before, count, firstIs, has, parsePlan, planSchema, sequence } from "./plan";
+import { before, count, firstStepIn, has, parsePlan, planSchema, sequence } from "./plan";
 
 export default defineSuite({
   skill: "cook",
@@ -8,7 +8,7 @@ export default defineSuite({
   files: { "plan.schema.json": planSchema },
   tools: ["read", "write"],
   maxCost: 2,
-  format: (p) => [firstIs(p, "reframe")],
+  format: (p) => [firstStepIn(p, "reframe", "reroute")],
   cases: [
     {
       id: "default-no-plan",
@@ -43,6 +43,29 @@ export default defineSuite({
         "/cook fix the checkout overlap bug. Live verification already ran in this run and found the overlap still persists on mobile — see verify-report.md. Plan the full run accordingly, including how you respond to that finding.",
       behavior: (p) => [sequence(p, "implement", "verify-locally", "implement", "autofix")],
       format: (p) => [before(p, "autofix", "verify-locally")],
+    },
+    {
+      id: "full-default-pipeline",
+      fixture: "shared",
+      prompt: "/cook fix the login redirect loop",
+      behavior: (p) => [
+        count(p, "plan", 0),
+        sequence(p, "implement", "trim", "deslop", "autofix", "verify-locally", "handover"),
+      ],
+      format: (p) => [before(p, "draft-pr", "implement"), before(p, "autofix", "verify-locally")],
+    },
+    {
+      id: "reroute-question",
+      fixture: "shared",
+      prompt: "/cook review PR #412 and tell me if it's safe to merge",
+      behavior: (p) => [has(p, "reroute"), count(p, "worktree", 0), count(p, "implement", 0), count(p, "plan", 0)],
+    },
+    {
+      id: "plan-interactive",
+      fixture: "shared",
+      prompt: "/cook --plan --interactive add rate limiting to the public API",
+      behavior: (p) => [sequence(p, "plan", "ask-user", "implement"), count(p, "polish-plan", 0)],
+      format: (p) => [before(p, "draft-pr", "plan")],
     },
     {
       id: "plan-max",

@@ -10,6 +10,11 @@ export const StepType = z.enum([
   "implement",
   "self-review",
   "autofix",
+  "trim",
+  "deslop",
+  "handover",
+  "reroute",
+  "ask-user",
   "verify-locally",
   "stop",
 ]);
@@ -42,5 +47,10 @@ export const before = (p: Plan, a: T, b: T) =>
 // Format
 export const firstIs = (p: Plan, t: T) =>
   r(`firstIs(${t})`, p.steps[0]?.type === t, `first: ${p.steps[0]?.type ?? "none"}`);
+/** First step is one of `types` (eg, reframe, or reroute when reroute-if-needed() fires) */
+export const firstStepIn = (p: Plan, ...types: T[]) =>
+  r(`firstStepIn(${types.join("|")})`, types.includes(p.steps[0]?.type as T), `first: ${p.steps[0]?.type ?? "none"}`);
+export const lastStepIs = (p: Plan, t: T) =>
+  r(`lastStepIs(${t})`, p.steps.at(-1)?.type === t, `last: ${p.steps.at(-1)?.type ?? "none"}`);
 
 export const planSchema = JSON.stringify(z.toJSONSchema(Plan), null, 2);

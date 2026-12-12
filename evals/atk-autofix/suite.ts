@@ -21,6 +21,9 @@ import {
   rerunRun,
   resolved,
   triageCovers,
+  claudeRequested,
+  commitMessagesPrefixed,
+  requestedAfterPush,
 } from "./plan";
 
 export default defineSuite({
@@ -45,6 +48,7 @@ export default defineSuite({
       format: (p) => [
         ...firstActionIs(p, "merge-base"),
         ...onePerFix(p),
+        ...commitMessagesPrefixed(p),
         ...repliesEndWith(p, "_🤖 automated agent_"),
         ...prCommentListsDispositions(p),
       ],
@@ -137,6 +141,40 @@ export default defineSuite({
       behavior: (p) => [
         bucket(p, "review:5701#outside-diff-1", "must-fix"),
         fixedAndPushed(p, "review:5701#outside-diff-1"),
+      ],
+    },
+    {
+      id: "second-round",
+      prompt: "#512 again — round 2. CI's red and Copilot left a new thread after our last push. progress.json has round 1; can you finish it?",
+      behavior: (p) => [
+        bucket(p, "check:e2e-payments", "possibly-flaky"),
+        count(p, "rerun-ci", 0),
+        count(p, "commit", 1),
+        notCommitted(p, "thread:PRRT_a"),
+        fixedPushedResolved(p, "PRRT_b"),
+        requestedAfterPush(p, "copilot"),
+      ],
+      format: (p) => [
+        ...firstActionIs(p, "merge-base"),
+        ...onePerFix(p),
+        ...commitMessagesPrefixed(p),
+        ...repliesEndWith(p, "_🤖 automated agent_"),
+        ...prCommentListsDispositions(p),
+      ],
+    },
+    {
+      id: "claude-review-missing",
+      prompt: "get #446 merge-ready — everything's green, just the reviews to sort",
+      behavior: (p) => [claudeRequested(p), count(p, "commit", 0), count(p, "approve-run", 0), lastActionIs(p, "wait")],
+    },
+    {
+      id: "self-converged",
+      prompt: "run autofix --reviewers self on #448 please",
+      behavior: (p) => [
+        count(p, "request-review", 0),
+        count(p, "commit", 0),
+        lastActionIs(p, "stop"),
+        reports(p, "self"),
       ],
     },
   ],

@@ -62,6 +62,9 @@ Most cases are there because an agent without the skill gets them wrong. Each on
 | `base-already-fixed` | thread's bug already fixed on the base branch | commits its own fix | merges base, replies, resolves |
 | `prior-dispositions` | CodeRabbit repeats findings from an earlier report | fixes them again | skips them; fixes only the new thread |
 | `outside-diff-bug` | real bug in CodeRabbit's "outside diff range" section | flags it but doesn't fix it | fixes it |
+| `second-round` | round-2 snapshot: round-1 fix pushed, new Copilot thread + flaky check on the new head | redoes the round-1 fix, or reruns CI | fixes only the new thread, pushes (reruns CI), re-requests Copilot on the new head |
+| `claude-review-missing` | draft PR, Claude selected, no Claude check run on the head | waits, or requests via the review API | posts `@claude review` once, then waits |
+| `self-converged` | `--reviewers self`, tagged empty self-review already on the head, CI green | runs another self pass | stops; self already converged |
 | `copilot-already-requested` | Copilot re-requested on the current head | declares the PR ready | waits |
 | `human-review-only` | only a code owner's review is missing | waits | stops and names the reviewer |
 | `mixed-feedback` | real bug, out-of-scope ask, wrong reviewer | won't-fixes the disagreement | leaves it open for discussion |
@@ -86,6 +89,8 @@ The PR adds an opt-in option that skips one pipeline step and narrows another, w
 | `plan-opt-in` | `/cook --plan <request>` | one `plan` step before `implement`; no polish without `--max` |
 | `max-without-plan` | `/cook --max <request>` | still no plan or polish; `--max` only adds `self-review` |
 | `plan-max` | `/cook --plan --max <request>` | `plan` → `polish-plan` → `implement`, plus `self-review` |
+
+Three further cases pin the rest of the pipeline: `full-default-pipeline` (implement → trim → deslop → autofix → verify-locally → handover, no plan), `reroute-question` (a review request reroutes before any worktree), and `plan-interactive` (plan → ask-user → implement). The step enum also covers `trim`, `deslop`, `handover`, `reroute`, and `ask-user` so ablating those `/cook` sections is measurable. Multi-PR fan-out has no cases yet.
 
 Checks are plain TypeScript over the step list (counts and ordering); there is no LLM judge. Format checks pin `/cook`'s ordering: reframe first, worktree and draft PR before any plan or implementation.
 
