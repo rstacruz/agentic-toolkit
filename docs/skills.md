@@ -4,7 +4,7 @@
 
 ```mermaid
 graph LR
-  cook["cook"] --> atk_plan["atk-plan"]
+  cook -.-> atk_plan["atk-plan"]
   atk_plan --> polish_plan["polish-plan"]
   atk_plan --> triangulate_plan["triangulate-plan"]
   atk_plan --> pr_risk_assessment["pr-risk-assessment"]
@@ -25,13 +25,13 @@ graph LR
   atk_code_review -.-> skimmable
 ```
 
-Solid edges trace `/cook`'s plan → implement → ship pipeline; dashed edges are optional dependencies, used when present.
+Solid edges trace `/cook`'s implement → ship pipeline; dashed edges are optional dependencies, used when present, or opt-in — planning runs only with `--plan`.
 
 ## Skills reference
 
 ### Orchestration
 
-- [`/cook`](../skills/cook/SKILL.md) — Runs an open-ended request through the whole pipeline unattended: reframe → plan → implement → polish → CI, in a worktree and branch with a draft PR
+- [`/cook`](../skills/cook/SKILL.md) — Runs an open-ended request through the whole pipeline unattended: reframe → implement → polish → CI, in a worktree and branch with a draft PR (`--plan` inserts a planning phase first)
 
 Cook runs under goal mode: `/goal /cook <request>` — the `/goal` wrapper keeps the run going until the request is done.
 

@@ -2,6 +2,8 @@
 
 Fan a plan's PRs out across subagents — one worktree per PR, or a single PR if the plan isn't split. Dependents start as their base branch lands code. Stops once every PR has landed code.
 
+`/cook` enters this only when a plan exists (`--plan`, or a supplied `$plan_file`) and splits into multiple PRs. With no plan, `/cook` implements directly in `/cook`'s `implement()`.
+
 **Scope: get code written, in parallel, across every PR in a plan.**
 
 ## Workflow

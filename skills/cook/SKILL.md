@@ -5,9 +5,9 @@ description: Attend to an open-ended request. Only use when user explicitly asks
 
 ## Goals
 
-Definition of done: an open-ended request delivered as a verified result via a reframe → plan → implement → polish pipeline.
+Definition of done: an open-ended request delivered as a verified result via a reframe → implement → polish pipeline. Planning runs only when `--plan` is given.
 
-- Plans:
+- Plans (only with `--plan`):
   - [ ] Plan created for human review
   - [ ] Plan is in `/atk-plan` format (Implementation steps, Decisions, etc)
   - [ ] Plan polished via `/polish-plan` (only with `--max`)
@@ -27,18 +27,18 @@ Definition of done: an open-ended request delivered as a verified result via a r
 ## Input
 
 - `$request` - required
-- `$plan_file` - path to an existing plan; otherwise one is made first
+- `$plan_file` - path to an existing plan to implement from; no plan is created unless `--plan` is given
 - Options:
-  - `--interactive` - pause for plan review before implementing; default is unattended
-  - `--skip-plan` - no need to plan
-  - `--max` - enable the extra rigor passes: `/polish-plan` and `/atk-autofix --reviewers self`. Off by default
+  - `--plan` - create a plan first (see plan phase); off by default — without it, implement `$request` directly
+  - `--interactive` - with `--plan`, pause for plan review before implementing; default is unattended
+  - `--max` - enable the extra rigor passes: `/polish-plan` (with `--plan` only) and `/atk-autofix --reviewers self`. Off by default
 
 ## Skill dependencies
 
 Read these to understand context:
 
 - `/atk-plan`
-- `/polish-plan`
+- `/polish-plan` - only with `--plan --max`
 - `/atk-autofix`
 - `/pr-description` - optional, external; PR title/description guidelines when available
 - `/worktrunk` - optional, external; used by prepare-worktree() when available
@@ -62,11 +62,13 @@ begin({ $request, $plan_file, … }) {
 
   reframe-request($request)
 
-  # -- plan phase --
+  # -- plan phase (only with --plan, or when $plan_file was supplied) --
   prepare-worktree()
   create-draft-pr()
 
-  unless (--skip-plan) {
+  if ($plan_file) {
+    # supplied plan: implement from it as-is; --plan does not regenerate it
+  } else if (--plan) {
     if (sufficiently-scoped plan already exists in context or tickets) {
       $plan_file ??= ingest from context
     } else {
@@ -80,6 +82,7 @@ begin({ $request, $plan_file, … }) {
     # unattended runs skip this and continue
     if (--interactive) { ask user: "Ready to implement?" }
   }
+  # otherwise: no plan phase — implement $request directly
 
   # -- implement phase --
   if ($plan_file and it is split into multiple PRs) {
@@ -88,7 +91,8 @@ begin({ $request, $plan_file, … }) {
       # that reference only waits for code to land, not CI — each spawned
       # worker's #implement step must still run /atk-autofix (and
       # /atk-autofix --reviewers self if --max) before this counts as "ready".
-      # Pass --max through to workers.
+      # Pass --max through to workers; --plan/--interactive are already
+      # consumed above, so workers never plan.
   } else {
       subagent { implement() }
       # implement() can run long (/atk-autofix polls CI), up to 1h in some cases
@@ -191,7 +195,7 @@ If a plan comment was posted before, edit the old comment.
 
 ```
 def implement() {
-    implement the plan
+    implement $request (and $plan_file, when given)
     commit && push
 
     if (--max) { /atk-autofix --reviewers self }
@@ -282,7 +286,7 @@ General format:
 
 - Use subagents liberally. Act as an orchestrator.
 - When invoking subagents, ask them to read this `/cook` skill so they understand context.
-- When invoking subagents, pass `--max` through if it was given.
+- When invoking subagents, pass `--max` through if it was given. Pass `--plan` only to the planning subagent — implement-phase subagents never create a plan.
 - Planning subagent:
   - If using Claude Code: use *general-purpose* subagent with model=Opus
   - If *agent="reviewer"* is available, use that

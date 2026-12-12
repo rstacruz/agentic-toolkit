@@ -19,9 +19,18 @@
 - `evals/pr-review-guide` — dry-run `/pr-review-guide` suite: the agent
   writes a guide and an SVG infographic for a frozen, synthetic PR, and the
   infographic is graded against the skill's infographic structure rules.
+- `evals/cook` — dry-run `/cook` suite: the agent records the pipeline stages
+  a `/cook` invocation would run, in order. Four cases pin the planning
+  default — no plan by default, `--plan` opts in, `--max` alone does not
+  resurrect planning or plan polishing.
 
 ### Changed
 
+- `/cook` no longer plans by default: planning is opt-in with `--plan`
+  (replacing `--skip-plan`). Without it, `/cook` implements the request
+  directly; a supplied plan file is still implemented as-is, and fanned out
+  over multiple PRs when it says so. `--max`'s `/polish-plan` pass now only
+  runs inside the `--plan` phase.
 - `/atk-plan` risk lines now say what breaks if a decision is wrong, not why
   it's safe. The new evals caught plans doing the latter.
 - `/atk-plan` drops its Goals checklist and the "order the plan" line, which
