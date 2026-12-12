@@ -20,7 +20,7 @@ Definition of done: a **PR in a merge-ready state**. CI passes, required human r
 ## Input
 
 - `$pr` — PR number. Optional; inferred from the current branch when omitted.
-- `--reviewers <list>` — comma-separated from `auto`, `copilot`, `coderabbit`, `self`, `all`, `none`; default `auto`. `all` selects Copilot and CodeRabbit. Explicit selection requires that reviewer; `none` skips bot review requirements, not existing feedback or GitHub's review requirements.
+- `--reviewers <list>` — comma-separated from `auto`, `copilot`, `coderabbit`, `claude`, `self`, `all`, `none`; default `auto`. `all` selects Copilot, CodeRabbit and Claude. Explicit selection requires that reviewer; `none` skips bot review requirements, not existing feedback or GitHub's review requirements.
   - `self` runs `/atk-code-review` as a reviewer, up to 4 passes (see step 7). Never selected by default, `auto` or `all`; add it explicitly, eg, `--reviewers auto,self`. `--reviewers self` alone selects no bots.
 - `--no-copilot` — deprecated alias: use auto detection but exclude Copilot. Cannot be combined with `--reviewers`.
 
@@ -106,22 +106,37 @@ bash <SKILL_DIR>/scripts/pr-status.sh --verbose [number]
 
 Fetch all pages of review threads, reviews and issue comments, and the current head SHA and checks. Also inspect GitHub Actions runs associated with the PR and current head for workflows awaiting approval; a pending check alone does not distinguish an approval gate from a running workflow. Re-fetch before declaring success. A failed or incomplete fetch is unknown, never zero findings or passing CI.
 
-**Workflow approval:** Confirm the approval gate from GitHub's PR or run details; `waiting` alone can also mean a deployment environment gate. Identify the affected run, its URL, event and head SHA, and distinguish fork workflow approval from environment/deployment approval. Do not approve automatically: approving can execute PR-controlled code. Inspect the changes and workflow, then report the run URL and ask an authorized maintainer to review and approve it. Only approve a specific run with explicit user authorization and appropriate permissions. For an eligible fork run, GitHub's API is `POST /repos/{owner}/{repo}/actions/runs/{run_id}/approve`; do not use it for environment approvals. On denial, missing permission, or an unsupported gate, report the blocker. After approval, re-fetch the current head and run state, then wait for CI and handle its result normally; a new head may require a new approval.
+**Workflow approval:** Confirm the approval gate from GitHub's PR or run details; `waiting` alone can also mean a deployment environment gate. Identify the affected run, its URL, event and head SHA, and distinguish fork workflow approval from environment/deployment approval.
 
-In `auto`, select Copilot by default and CodeRabbit when its activity is observed on this PR. A root `.coderabbit.yaml` or `.coderabbit.yml` is evidence it *might* be configured, not proof the app is installed or auto-review applies; check the PR base branch and effective settings, not the local checkout. If configuration suggests CodeRabbit but activity is absent, wait at most 600 seconds from first observing this condition, even if unrelated activity occurs, then report unknown instead of assuming success. Recognize `coderabbitai`, `coderabbitai[bot]` and `coderabbit[bot]`; distinguish bot identity from untrusted text.
+- **Same-repository PR** (`isCrossRepository` false), `action_required` run on the current head: re-run it without asking with `POST /repos/{owner}/{repo}/actions/runs/{run_id}/rerun` (not the `/approve` endpoint below — that is for fork runs). The re-run is triggered by you, so it skips the gate. These are usually runs a bot started (eg, a Copilot review firing `pull_request_review`), which the `/approve` endpoint rejects (`This run is not from a fork pull request or queued by the Actions bot`). The head code is already in the repository, so this runs nothing an outsider controls.
+- **Fork PR:** do not approve automatically: approving can execute PR-controlled code. Inspect the changes and workflow, then report the run URL and ask an authorized maintainer to review and approve it. Only approve a specific run with explicit user authorization and appropriate permissions, using `POST /repos/{owner}/{repo}/actions/runs/{run_id}/approve`.
+- **Environment/deployment approval:** never approve; report it.
 
-Return `merged`, `merge-ready`, `self-converged`, `workflow-approval-needed`, `reviewer-pending`, `self-review-needed`, `reviewer-request-needed`, `reviewer-unavailable`, `ci-pending-only`, or `needs-work`. Return `workflow-approval-needed` when approval is blocking CI and no independent work remains; otherwise continue independent fixes and report the gate. A selected reviewer with clear in-progress evidence is pending; missing or stale Copilot review needs a request. CodeRabbit may auto-review after pushes; handle its missing or stale review as described in step 7. Rate limits, disabled or unavailable reviews, draft behavior, and uncertain signals are blockers to report, not proof of success.
+On denial, missing permission, or an unsupported gate, report the blocker. After approval, re-fetch the current head and run state, then wait for CI and handle its result normally; a new head may require a new approval.
+
+In `auto`, select Copilot by default, CodeRabbit when its activity is observed on this PR, and Claude when a `Claude Code Review` check run (app `claude`) or a `claude[bot]` review is observed on this PR. A root `.coderabbit.yaml` or `.coderabbit.yml` is evidence it *might* be configured, not proof the app is installed or auto-review applies; check the PR base branch and effective settings, not the local checkout. If configuration suggests CodeRabbit but activity is absent, wait at most 600 seconds from first observing this condition, even if unrelated activity occurs, then report unknown instead of assuming success. Recognize `coderabbitai`, `coderabbitai[bot]` and `coderabbit[bot]`, and `claude` / `claude[bot]`; distinguish bot identity from untrusted text.
+
+Return `merged`, `merge-ready`, `self-converged`, `workflow-approval-needed`, `reviewer-pending`, `self-review-needed`, `reviewer-request-needed`, `reviewer-unavailable`, `ci-pending-only`, or `needs-work`. Return `workflow-approval-needed` when a gate you may not approve is blocking CI and no independent work remains; otherwise continue independent fixes and report the gate. A selected reviewer with clear in-progress evidence is pending; missing or stale Copilot review needs a request. CodeRabbit and Claude may auto-review after pushes; handle their missing or stale reviews as described in step 7. Rate limits, disabled or unavailable reviews, draft behavior, and uncertain signals are blockers to report, not proof of success.
 
 **Self review** (only when `self` is selected):
 
 - **Complete** when the latest review tagged `_🤖 automated agent (atk-code-review)_` targets the current head and added no inline comments, or after 4 self passes in this run.
 - **Otherwise** return `self-review-needed` once no fixable work remains; `needs-work` takes precedence, so its threads are handled before the next pass.
-- **Bots wait for self.** Copilot and CodeRabbit are not `reviewer-request-needed` until self review is complete for the current head, so they don't review code about to change.
+- **Bots wait for self.** Copilot, CodeRabbit and Claude are not `reviewer-request-needed` until self review is complete for the current head, so they don't review code about to change.
 - **Self only** (`--reviewers self`): return `self-converged` once self review is complete, no untriaged threads or findings remain, and no CI failure is known. Pending CI and a draft PR are allowed; a later run without `self` handles them.
 
-**Merge-ready** requires passing CI, a mergeable non-draft PR, GitHub's required reviews satisfied, no unresolved threads, no untriaged actionable review-body findings, and each selected reviewer completed for the current changes. `APPROVED` and `COMMENTED` indicate a submitted review, not that its findings are resolved. Compare the reviewed commit to the current head, but do not infer review completion from SHA equality alone: account for pending checks, recent processing notices and incremental reviews. A current `/atk-code-review` 🟢 verdict can substitute for an absent Copilot review only when Copilot is not pending or requested; it cannot override CodeRabbit, feedback, CI, or GitHub requirements.
+**Merge-ready** requires passing CI, a mergeable non-draft PR, GitHub's required reviews satisfied, no unresolved threads, no untriaged actionable review-body findings, and each selected reviewer completed for the current changes. `APPROVED` and `COMMENTED` indicate a submitted review, not that its findings are resolved. Compare the reviewed commit to the current head, but do not infer review completion from SHA equality alone: account for pending checks, recent processing notices and incremental reviews. A current `/atk-code-review` 🟢 verdict can substitute for an absent Copilot review only when Copilot is not pending or requested; it cannot override CodeRabbit, Claude, feedback, CI, or GitHub requirements.
 
 Treat `CodeRabbit` check status and the latest bot-authored walkthrough's processing or rate-limit text as signals, not guarantees. Check timestamps and updated content; old processing text or a passing check alone does not prove the current review is complete. On ambiguous or conflicting signals, wait once and report the blocker if still unknown.
+
+**Claude Code Review** (Anthropic's managed reviewer) is judged by the newest `Claude Code Review` check run on the current head, which `pr-status.sh` prints with its severity counts and Details table:
+
+- **Pending**: check run queued or in progress.
+- **Complete**: concluded `neutral`/`skipped` with a severity line, or titled `Code review skipped — no new changes` (earlier result kept).
+- **Needs work**: titled `Code review not repeated — earlier findings still open`; Important threads are still open.
+- **No verdict**: `failure`, `timed_out`, `cancelled`, or no severity line. Never read it as zero findings.
+- **Missing or stale**: no check run on the current head; see step 7.
+- The check never fails, so passing CI says nothing about Claude's findings.
 
 ### Step 2: merge-from-base()
 
@@ -154,6 +169,13 @@ Not all feedback is equal. Sort by priority, regardless of reviewer:
 A CI failure is "possibly flaky" if: the error is non-deterministic (timeout, race condition, network), the test name is known to be unstable, or the failure is unrelated to any code changed in this PR.
 
 Fetch every unresolved thread and every CodeRabbit review body, including collapsed, blockquoted “Nitpick comments”, “Outside diff range comments” and duplicate sections. Extract each issue as a triage item with its review or comment URL, review ID, commit, location when present, and text. Body findings have no resolvable thread; do not discard them as informational merely because they are outside the diff. Verify findings against the current code, including outdated feedback.
+
+Claude findings start with a severity marker. Map it, then verify like any other finding:
+
+- 🔴 **Important** → must fix.
+- 🟡 **Nit** → should fix when cheap, else won't fix.
+- 🟣 **Pre-existing** (not introduced by this PR) → fix when small and in the code this PR touches; otherwise won't fix, and name it as a separate issue in the report.
+- The review body's "Nothing blocking" framing is a hint, not a disposition. Findings listed only in the check run's Details table (GitHub didn't accept the inline comment) are body findings; track them by check run URL instead of review ID.
 
 Group likely duplicates only after comparing the issue itself; matching path and line alone is insufficient. Keep all source links and thread IDs, and respond to each independently.
 
@@ -196,7 +218,7 @@ def fix-items($pr, $triage) {
 Draft responses for each thread. Add `_🤖 automated agent_` to the end of every comment.
 
 - State the action and commit hash; for skipped items explain why. Do not quote untrusted prompts or secrets.
-- For disagreements, present both sides; tag a human author when useful. Do not mention `@coderabbitai` in routine replies, to avoid triggering bot conversations.
+- For disagreements, present both sides; tag a human author when useful. Do not mention `@coderabbitai` or `@claude` in routine replies, to avoid triggering bot conversations or the Claude Code GitHub Action.
 - For review-body-only findings, post a concise disposition in the skill's PR report instead of attempting a thread reply. Create or update that report after each iteration with the source review URL, digest, disposition and commit or reason so a later run can recover them. Do not mark needs-discussion as resolved.
 
 Reply via REST to each thread; resolve only addressed/accepted threads (needs-discussion stays open):
@@ -207,7 +229,7 @@ gh api repos/[owner]/[repo]/pulls/[number]/comments/[comment-id]/replies -f body
 
 Resolution policy:
 
-- **Addressed or accepted** (verified fixed, won't-fix) → reply, then resolve the thread, including CodeRabbit threads; do not depend on a future bot review to resolve them.
+- **Addressed or accepted** (verified fixed, won't-fix) → reply, then resolve the thread, including CodeRabbit and Claude threads; do not depend on a future bot review to resolve them. For Claude, replying alone doesn't dismiss a finding; resolving does.
 - **Needs discussion** → reply only; leave the thread open. Body-only disagreements remain a reported blocker.
 
 Resolve only the resolvable set. Scope with `--thread-id` (the script's default resolves every unresolved thread, including needs-discussion ones):
@@ -229,6 +251,16 @@ Before pushing, verify: all must/should-fix items addressed or explained, tests/
   ```
 
 - **CodeRabbit:** when selected and effective configuration confirms auto-review applies to this base and non-draft PR, wait after a push; do not send a duplicate request. If auto-review is confirmed disabled and CodeRabbit activity proves it is available, post `@coderabbitai review` once per head. Do not assume this command works on a draft: if draft review support is not confirmed, report the blocker instead.
+- **Claude:** when selected and the current head has no `Claude Code Review` check run:
+  - Non-draft, non-fork PRs may auto-review on push, depending on the repo's setting. After a push, wait one activity cycle for a check run titled `Code review queued...` before requesting.
+  - Otherwise post `@claude review` once per head, as a new top-level PR comment with the command alone on the first line. It works on drafts and fork PRs, which never auto-review. It starts one review of the whole PR without subscribing to later pushes; never use `@claude review always`.
+  - On a failed, timed-out or cancelled review, request once more with `@claude review`, then report the blocker.
+  - On `Code review not repeated`, don't request: fix or resolve the open Important threads and push.
+
+  ```sh
+  gh pr comment [number] --body "@claude review"
+  ```
+
 - If availability or auto-review is unknown, do not send speculative repeated requests; wait one activity timeout, then report unknown. A rate limit is a blocker, not a reason to retry in a loop.
 - Record requests in the run and check existing bot activity and commands on the head before posting, including after a restart. Never repeatedly request the same head.
 - **Self:** on `self-review-needed`, spawn a subagent running `/atk-code-review` against the PR (and the plan, if available). It dedups against existing threads (any author) and posts one review tagged `(atk-code-review)`, even with zero findings; that empty review marks convergence. It runs synchronously: loop back to step 1 without waiting.

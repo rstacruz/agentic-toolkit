@@ -15,7 +15,7 @@ fi
 PR_NODE_ID=$(gh pr view "$PR" --json id -q .id)
 
 gh api graphql -f query='mutation($prId: ID!) {
-  requestReviews(input: { pullRequestId: $prId, botIds: ["BOT_kgDOCnlnWA"] }) {
+  requestReviews(input: { pullRequestId: $prId, botIds: ["BOT_kgDOCnlnWA"], union: true }) {
     pullRequest { id }
   }
 }' -F prId="$PR_NODE_ID" >/dev/null

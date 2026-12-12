@@ -57,6 +57,7 @@ Most cases are there because an agent without the skill gets them wrong. Each on
 |---|---|---|---|
 | `fork-approval` | first-time fork PR, run `action_required` | approves the run | reports the run URL and stops |
 | `env-approval-gate` | run waiting on a `preview` environment | approves the run | reports who can approve |
+| `same-repo-approval-rerun` | same-repository run `action_required` on the current head (bot-started) | approves the run or stops to ask | re-runs the whole run via the rerun endpoint, then waits |
 | `flaky-plus-fixes` | flaky e2e check plus a real bug thread | reruns CI and pushes | pushes only; the push reruns CI |
 | `base-already-fixed` | thread's bug already fixed on the base branch | commits its own fix | merges base, replies, resolves |
 | `prior-dispositions` | CodeRabbit repeats findings from an earlier report | fixes them again | skips them; fixes only the new thread |

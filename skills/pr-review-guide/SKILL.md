@@ -64,7 +64,7 @@ Try to order sections like so:
 - Background (h2)
 - Call graph (h2)
 - Decision points (h2)
-- Chapters (h2's)
+- Layers of chapters (h2's)
 - Sequence diagram (h2)
 - Dependency updates (h2)
 - Concepts (h2)
@@ -92,12 +92,23 @@ Draw an SVG infographic that a reviewer can understand without reading the guide
 
 - If the PR description already has an infographic, start from its source and build on it. Never post a weaker redraw.
 - If real screenshots exist (PR description, test runs, local artefacts), trace mockups from them: same layout, element order, colours and copy. Never draw a generic wireframe (grey avatar circle, placeholder bars).
+- If no screenshot exists but a screen consumes the change (see **Show the screens** below), draw a facsimile of it and label it as illustrative. Before drawing, look for the real UI copy, layout and field order in the app repo (`~/Dev/blinq-ios`, `~/Dev/blinq-android`, webapp) and copy those; invented names and values (people, companies, phone numbers) are fine but MUST be masked or obviously fake.
 
 **Content:**
 
 - Explain the problem, solution, before/after.
 - Lay it out as numbered panels in reading order (`1 · …`, `2 · …`). Each panel answers a different question; never restate a fact another panel already shows.
 - **Draw the changed system, not a list about it.** When the PR changes a pipeline, waterfall, state machine or call chain, draw its real elements in code order as a before row and an after row, and style what changed in place: skipped (red, dashed, struck through), narrowed (amber, with a short sublabel), unchanged (plain). Read the order from the code at the head commit.
+- **Show the screens.** When a backend, API or library change alters what a user sees, draw the screens that consume it, not only the code. The flow is a left-to-right row:
+  1. **Input screen** — the screen where the user supplies the data, with the one field the change depends on highlighted (blue outline, with a small caption saying it is the only signal sent).
+  2. **Call box** — the API/function in the middle (monospace name header). List its real inputs, then a red **BEFORE** chip and a green **AFTER** chip showing the value that differs (eg, `companyDomain: undefined` vs `"blinq.me"`) with a one-line reason each.
+  3. **Outcome screens** — one phone per outcome, side by side: BEFORE (red label, error/empty state) and AFTER (green label, filled state). Route a red arrow from the BEFORE chip and a green arrow from the AFTER chip to their screens.
+  - Use headed step labels above each column (`① USER ENTERS DETAILS`, `② BEFORE · …`, `② AFTER · …`).
+  - Put a one-line subtitle under the title: `Facsimile of the <flow name> flow. Names and values are illustrative, not real data.`
+  - Pick the user-visible state, not the internals (eg, `NOT_FOUND` banner and empty fields vs "Match found" and prefilled fields).
+  - Skip this when the change has no user-visible surface.
+- **Rule table:** when the change is a rule or mapping (input → output), add a compact table under the screens with one row per case: input columns, then the resulting value. Include the notable edges (free-mail, typo, override wins). Show real inputs from the tests or a verification run; green bold for outputs that changed, grey for "none".
+- **Impact and risk cards:** next to the rule table, add a green **IMPACT** card (one big number, with the share and the before-state it fixes, from a real measurement such as the PR's analysis comment) and an amber **⚠ RISK** card (the regression upper bound and any side-effect, marked as unreplayed/estimated if so). Never invent numbers; copy them from the PR description or its analysis.
 - **Review hotspots panel:** when the guide has risky decisions or open feedback points, give each one a card with an amber `!` marker and its guide reference (`D4`, `FP3`), so the reviewer knows where to spend time. Keep trivial plumbing off it.
 - **State the safety claim:** when the PR claims no change for existing paths (dark launch, opt-in option, flag off), show it as a short ✅ checklist of what stays identical, plus how it was verified.
 - Title (h1) states the outcome, not the topic (eg, "Duplicate queue deliveries are now skipped", not "Queue worker changes"). Max 9 words.
@@ -297,9 +308,19 @@ sequenceDiagram
 
 ### Chapters
 
-Divide the review guide into chapters.
+Divide the review guide into layers, and each layer into chapters. Layers set the reading order; chapters hold the diffs.
 
-A chapter can introduce or expound on:
+**Layers** (same menu as `/atk-plan`):
+
+- Pick from Spec (docs, contracts) → Plumbing (types, config, wiring with no behaviour of its own) → Core change → Data (migrations, backfills) → Observability → Rollout (flags, deploys, infra) → Verification (benchmarks, dashboards, prod checks).
+- Order layers as a reviewer should read them. Skip layers the PR doesn't touch; split one that mixes unrelated risks.
+- Each layer is an h2 with a rating: `## 1. Layer: what it delivers 🟡`.
+- Rate each layer 🟢, 🟡 or 🔴 by the cost of being wrong; its riskiest chapter sets the rating (same scale as Decisions).
+- Wrap the layer's chapters in `<details>`. The `<summary>` says what the layer changes and what to check before moving on. Leave a blank line after `<summary>` and before `</details>`.
+- Give 🟡 and 🔴 layers a `**Questions:**` list at the end: what a reviewer would ask, each answered from the diff or a decision (`D1`).
+- No PR grouping: the PR already exists.
+
+A chapter (h3, numbered `1.1`, `1.2`, …) can introduce or expound on:
 
 - an existing piece of code,
 - a code change,
@@ -319,12 +340,17 @@ Guidelines:
 - Chapters can show code blocks, describe a concept, or anything that helps the user understand the change.
 - Only show highlights in the codeblocks. Simplify code for brevity if it helps readability. Avoid including all code changes.
 
-Example chapters:
+Example layer with chapters:
 
 ~~~~~
-## 1. Chapter name
+## 1. Core change: skip duplicate deliveries 🟡
 
-Short description does here
+<details>
+<summary>Adds an idempotency check to the worker. Check the key is written in the same transaction as the result.</summary>
+
+### 1.1 Chapter name
+
+Short description goes here
 
 [**path/to/filename.ts** lines 3-10](...) `[A]`
 
@@ -337,18 +363,21 @@ Key points:
 
 - ...
 - ...
-~~~~~
 
+### 1.2 Chapter name
 
-~~~~~
-## 1. Chapter name
-
-Short description does here
+Short description goes here
 
 ```mermaid
 .
 .
 ```
+
+**Questions:**
+
+- **What if the key write fails after the result write?** Both run in one transaction (`D2`).
+
+</details>
 ~~~~~
 
 ### Dependency updates
