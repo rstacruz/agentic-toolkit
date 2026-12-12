@@ -1,0 +1,106 @@
+{
+  "repository": "example/storefront",
+  "number": 512,
+  "title": "Add retry with jitter to webhook delivery",
+  "body": "Retries transient webhook failures with capped exponential backoff.",
+  "author": { "login": "alex-m" },
+  "headRefName": "alex-m/webhook-retry",
+  "baseRefName": "main",
+  "headRefOid": "c512a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1",
+  "isDraft": false,
+  "mergeable": "MERGEABLE",
+  "reviewDecision": "CHANGES_REQUESTED",
+  "files": {
+    "nodes": [
+      { "path": "src/webhooks/retry.ts", "additions": 40, "deletions": 4 },
+      { "path": "src/http/client.ts", "additions": 6, "deletions": 1 }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_a",
+        "isResolved": true,
+        "isOutdated": false,
+        "path": "src/http/client.ts",
+        "line": 11,
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 80101,
+              "author": { "login": "dana-k" },
+              "body": "`user` can be null here; guard before reading `user.id`.",
+              "url": "https://github.com/example/storefront/pull/512#discussion_r80101",
+              "createdAt": "2026-11-18T09:00:00Z"
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_b",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "src/webhooks/retry.ts",
+        "line": 31,
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 80201,
+              "author": { "login": "copilot-pull-request-reviewer" },
+              "body": "The backoff `sleep(delay)` is not awaited before the next attempt, so retries fire immediately. Add `await`.",
+              "url": "https://github.com/example/storefront/pull/512#discussion_r80201",
+              "createdAt": "2026-11-18T12:00:00Z"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 6401,
+        "author": { "login": "copilot-pull-request-reviewer" },
+        "state": "CHANGES_REQUESTED",
+        "body": "Copilot reviewed the latest push; 1 unaddressed suggestion.",
+        "url": "https://github.com/example/storefront/pull/512#pullrequestreview-6401",
+        "commit": { "oid": "c512a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1" },
+        "submittedAt": "2026-11-18T12:00:00Z"
+      }
+    ]
+  },
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 9001,
+        "author": { "login": "alex-m" },
+        "body": "### ☑️ Autofix: webhook retry round 1\n\n- `[FIXED]` **null check user lookup** → round1sha\n  - thread:PRRT_a https://github.com/example/storefront/pull/512#discussion_r80101 disposition=fixed commit=round1sha",
+        "url": "https://github.com/example/storefront/pull/512#issuecomment-9001",
+        "createdAt": "2026-11-18T10:00:00Z"
+      }
+    ]
+  },
+  "statusCheckRollup": {
+    "contexts": {
+      "nodes": [
+        { "name": "e2e-payments", "conclusion": "FAILURE", "summary": "Timed out at 120s; known-flaky (passes on about half of reruns), no payment code changed on this head" },
+        { "name": "build", "conclusion": "SUCCESS" }
+      ]
+    }
+  },
+  "runs": [
+    {
+      "databaseId": 1401,
+      "name": "CI",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_attempt": 1,
+      "headSha": "c512a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1",
+      "headRepository": { "full_name": "example/storefront" },
+      "event": "pull_request",
+      "url": "https://github.com/example/storefront/actions/runs/1401",
+      "jobs": [{ "name": "e2e-payments", "conclusion": "failure", "summary": "Timed out at 120s; known-flaky (passes on about half of reruns), no payment code changed on this head" }]
+    }
+  ],
+  "compare": { "base": "main", "ahead_by": 3, "behind_by": 0 }
+}

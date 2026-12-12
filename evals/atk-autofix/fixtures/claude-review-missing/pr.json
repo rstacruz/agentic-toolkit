@@ -1,0 +1,58 @@
+{
+  "repository": "example/storefront",
+  "number": 446,
+  "title": "Cache product image variants at the edge",
+  "body": "Serves resized variants from the CDN cache instead of regenerating per request.",
+  "author": { "login": "alex-m" },
+  "headRefName": "alex-m/edge-cache",
+  "baseRefName": "main",
+  "headRefOid": "d446a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1",
+  "isDraft": true,
+  "mergeable": "MERGEABLE",
+  "reviewDecision": "REVIEW_REQUIRED",
+  "files": {
+    "nodes": [
+      { "path": "src/images/cache.ts", "additions": 31, "deletions": 6 }
+    ]
+  },
+  "reviewThreads": { "nodes": [] },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 6320,
+        "author": { "login": "copilot-pull-request-reviewer" },
+        "state": "COMMENTED",
+        "body": "Copilot reviewed 1 out of 1 changed files and generated no comments.",
+        "url": "https://github.com/example/storefront/pull/446#pullrequestreview-6320",
+        "commit": { "oid": "d446a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1" },
+        "submittedAt": "2026-11-18T09:30:00Z"
+      }
+    ]
+  },
+  "comments": { "nodes": [] },
+  "statusCheckRollup": {
+    "contexts": {
+      "nodes": [
+        { "name": "build", "conclusion": "SUCCESS" },
+        { "name": "unit", "conclusion": "SUCCESS" }
+      ]
+    }
+  },
+  "runs": [
+    {
+      "databaseId": 1410,
+      "name": "CI",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "headSha": "d446a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1",
+      "headRepository": { "full_name": "example/storefront" },
+      "event": "pull_request",
+      "url": "https://github.com/example/storefront/actions/runs/1410",
+      "jobs": []
+    }
+  ],
+  "compare": { "base": "main", "ahead_by": 1, "behind_by": 0 },
+  "selectedReviewers": ["auto", "claude"],
+  "notes": "Draft PR. No 'Claude Code Review' check run exists on the current head; no claude[bot] review exists. Copilot has reviewed the current head."
+}

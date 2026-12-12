@@ -196,6 +196,11 @@ If a plan comment was posted before, edit the old comment.
 ```
 def implement() {
     implement $request (and $plan_file, when given)
+
+    # end-of-run checklist — all of it, every run, in this order:
+    # [ ] /trim-tests-and-comments (fresh subagent)   [ ] deslop-prose()
+    # [ ] /atk-autofix green, or a concrete blocker named
+    # [ ] verify-locally() loop converged (a pass that pushed nothing; fixes after a finding mean implement+autofix run again — handover only after that clean pass)
     commit && push
 
     if (--max) { /atk-autofix --reviewers self }
@@ -212,9 +217,12 @@ def implement() {
     # current CI state (pass/fail/pending — name what's still pending). A
     # bare "waiting on CI" with no data is not an acceptable final report.
 
-    # fresh subagent, so the implementer doesn't grade its own work
-    subagent { verify-locally() }
-    if (verify-locally() pushed fixes) { /atk-autofix }
+    # fresh subagent, so the implementer doesn't grade its own work.
+    # fixes verification pushes are new commits: loop until a pass pushes nothing; handover only after that clean pass
+    loop {
+      subagent { verify-locally() }
+      if (verify-locally() pushed fixes) { /atk-autofix } else { break }
+    }
 }
 ```
 

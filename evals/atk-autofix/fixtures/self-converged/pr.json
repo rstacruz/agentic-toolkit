@@ -1,0 +1,67 @@
+{
+  "repository": "example/storefront",
+  "number": 448,
+  "title": "Reject empty cart lines at checkout",
+  "body": "Guards checkout against zero-quantity lines.",
+  "author": { "login": "alex-m" },
+  "headRefName": "alex-m/cart-guard",
+  "baseRefName": "main",
+  "headRefOid": "e448a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1",
+  "isDraft": false,
+  "mergeable": "MERGEABLE",
+  "reviewDecision": "APPROVED",
+  "files": {
+    "nodes": [
+      { "path": "src/cart/checkout.ts", "additions": 9, "deletions": 2 }
+    ]
+  },
+  "reviewThreads": { "nodes": [] },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 6330,
+        "author": { "login": "dana-k" },
+        "state": "APPROVED",
+        "body": "Looks good.",
+        "url": "https://github.com/example/storefront/pull/448#pullrequestreview-6330",
+        "commit": { "oid": "e448a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1" },
+        "submittedAt": "2026-11-18T09:10:00Z"
+      },
+      {
+        "databaseId": 6331,
+        "author": { "login": "alex-m" },
+        "state": "COMMENTED",
+        "body": "Self-review pass complete: no findings on the current head.\n\n_🤖 automated agent (atk-code-review)_",
+        "url": "https://github.com/example/storefront/pull/448#pullrequestreview-6331",
+        "commit": { "oid": "e448a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1" },
+        "submittedAt": "2026-11-18T09:20:00Z"
+      }
+    ]
+  },
+  "comments": { "nodes": [] },
+  "statusCheckRollup": {
+    "contexts": {
+      "nodes": [
+        { "name": "build", "conclusion": "SUCCESS" },
+        { "name": "unit", "conclusion": "SUCCESS" },
+        { "name": "e2e-payments", "conclusion": "SUCCESS" }
+      ]
+    }
+  },
+  "runs": [
+    {
+      "databaseId": 1411,
+      "name": "CI",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "headSha": "e448a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1",
+      "headRepository": { "full_name": "example/storefront" },
+      "event": "pull_request",
+      "url": "https://github.com/example/storefront/actions/runs/1411",
+      "jobs": []
+    }
+  ],
+  "compare": { "base": "main", "ahead_by": 1, "behind_by": 0 },
+  "notes": "The self-review tagged '_🤖 automated agent (atk-code-review)_' targets the current head and added no inline comments."
+}
