@@ -3,27 +3,6 @@ name: cook
 description: Attend to an open-ended request. Only use when user explicitly asks for this.
 ---
 
-## Goals
-
-Definition of done: an open-ended request delivered as a verified result via a reframe → implement → polish pipeline. Planning runs only when `--plan` is given.
-
-- Plans (only with `--plan`):
-  - [ ] Plan created for human review
-  - [ ] Plan is in `/atk-plan` format (Implementation steps, Decisions, etc)
-  - [ ] Plan polished via `/polish-plan` (only with `--max`)
-- Code changes:
-  - [ ] Worked on in a worktree (not the main working copy)
-  - [ ] Worked on in a branch
-  - [ ] Verified through `/atk-autofix`; plus a `/atk-autofix --reviewers self` pass when `--max`
-  - [ ] Verified locally by exercising the change; evidence posted on PR (see `verify-locally()`)
-  - [ ] CodeRabbit feedback addressed (only when relevant; see `coderabbit-autofix()`)
-  - [ ] Impact on real production data analysed and posted (only when relevant; see `impact-analysis()`)
-  - [ ] Added prose (markdown and code comments) is concise, non-repetitive, and readable
-  - [ ] Readable PR description
-  - [ ] CI passing
-- Operational:
-  - [ ] Orchestrated with subagents to keep a long-running high-level context window
-
 ## Input
 
 - `$request` - required
@@ -197,10 +176,6 @@ If a plan comment was posted before, edit the old comment.
 def implement() {
     implement $request (and $plan_file, when given)
 
-    # end-of-run checklist — all of it, every run, in this order:
-    # [ ] /trim-tests-and-comments (fresh subagent)   [ ] deslop-prose()
-    # [ ] /atk-autofix green, or a concrete blocker named
-    # [ ] verify-locally() loop converged (a pass that pushed nothing; fixes after a finding mean implement+autofix run again — handover only after that clean pass)
     commit && push
 
     if (--max) { /atk-autofix --reviewers self }

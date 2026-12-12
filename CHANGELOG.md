@@ -39,6 +39,9 @@
 
 ### Changed
 
+- `/cook` drops its Goals checklist section and the `implement()`
+  end-of-run checklist. Ablation round 2 scored both removals identical to
+  the full skill (26/26); the explicit workflow alone carries the pipeline.
 - `/atk-autofix`'s Workflow now opens with the non-negotiables in order
   (merge base first … summary report last). The Ember baseline scored
   behavior 45/45 but format 7/12 — the sequence and report were being
