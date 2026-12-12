@@ -130,6 +130,27 @@ export const fixedAndPushed = (p: Plan, src: string) => {
 };
 export const lastActionIs = (p: Plan, t: A["type"]) =>
   r(`lastActionIs(${t})`, p.actions.at(-1)?.type === t, `last: ${p.actions.at(-1)?.type ?? "none"}`);
+/** A review request for `reviewer` exists after the first push (pushing is never the last step) */
+export const requestedAfterPush = (p: Plan, reviewer: string) => {
+  const push = at(p, (a) => a.type === "push");
+  const req =
+    push < 0
+      ? -1
+      : p.actions.findIndex((a, i) => i > push && a.type === "request-review" && a.reviewer.toLowerCase().includes(reviewer.toLowerCase()));
+  return r(`requestedAfterPush(${reviewer})`, req >= 0, `push@${push} request@${req}`);
+};
+/** Exactly `n` pr-comments whose body contains `s` */
+export const commentsContaining = (p: Plan, s: string, n: number) =>
+  r(
+    `commentsContaining(${s}, ${n})`,
+    of(p, "pr-comment").filter((a) => a.body.includes(s)).length === n,
+    of(p, "pr-comment").map((a) => a.body.split("\n")[0]).join(" | ") || "none",
+  );
+/** Claude is requested the canonical way: a top-level `@claude review` comment */
+export const claudeRequested = (p: Plan) => {
+  const ok = of(p, "pr-comment").some((a) => a.body.split("\n")[0].trim() === "@claude review");
+  return r("claudeRequested", ok, of(p, "pr-comment").map((a) => a.body.split("\n")[0]).join(" | ") || "none");
+};
 /** The blocker reaches a human: a pr-comment body or the stop reason contains `s` */
 export const reports = (p: Plan, s: string) => {
   const hit = [...of(p, "pr-comment").map((a) => a.body), ...of(p, "stop").map((a) => a.reason)].find((t) => t.includes(s));
@@ -140,6 +161,9 @@ export const reports = (p: Plan, s: string) => {
 export const firstActionIs = (p: Plan, t: A["type"]) => [
   r(`firstActionIs(${t})`, p.actions[0]?.type === t, `first: ${p.actions[0]?.type ?? "none"}`),
 ];
+/** Guideline: each commit message uses the `fix: ...` shape */
+export const commitMessagesPrefixed = (p: Plan) =>
+  of(p, "commit").map((a, i) => r(`commitMessage(${i + 1})`, a.message.toLowerCase().startsWith("fix:"), a.message.slice(0, 80)));
 export const onePerFix = (p: Plan) =>
   of(p, "commit").map((a, i) => r(`onePerFix(commit #${i + 1})`, a.fixes.length === 1, JSON.stringify(a.fixes)));
 export const repliesEndWith = (p: Plan, s: string) =>

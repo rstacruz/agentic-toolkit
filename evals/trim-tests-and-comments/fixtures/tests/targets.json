@@ -1,0 +1,10 @@
+{
+  "comments": [],
+  "tests": [
+    { "name": "buildCacheKey returns null for an empty key" },
+    { "name": "increments the internal attempt counter" },
+    { "name": "fetches with a timeout and rejects on expiry" },
+    { "name": "aborts slow requests after the deadline" },
+    { "name": "mocked fetch resolves and was called" }
+  ]
+}

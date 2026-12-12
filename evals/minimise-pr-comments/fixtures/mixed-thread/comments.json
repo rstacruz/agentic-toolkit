@@ -1,0 +1,15 @@
+{
+  "prAuthor": "rsc",
+  "items": [
+    { "id": "c1", "author": "vercel[bot]", "authorType": "bot", "kind": "comment", "submittedAt": "2026-12-01T09:00:00Z", "alreadyMinimized": false, "text": "Preview deployed to https://preview.example.com — ready for review." },
+    { "id": "c2", "author": "pulumi[bot]", "authorType": "bot", "kind": "review", "submittedAt": "2026-12-01T09:05:00Z", "alreadyMinimized": false, "text": "Update (preview) was successful. Stack diff: 3 resources to update." },
+    { "id": "c3", "author": "sam-r", "authorType": "user", "kind": "inline", "submittedAt": "2026-12-01T10:00:00Z", "alreadyMinimized": false, "text": "This retry can double-charge on timeout; please gate on the idempotency key." },
+    { "id": "c4", "author": "copilot[bot]", "authorType": "bot", "kind": "review", "submittedAt": "2026-12-01T10:10:00Z", "parentId": null, "alreadyMinimized": false, "text": "Copilot reviewed 4 files; 2 suggestions." },
+    { "id": "c5", "author": "copilot[bot]", "authorType": "bot", "kind": "inline", "submittedAt": "2026-12-01T10:10:00Z", "parentId": "c4", "alreadyMinimized": false, "text": "Rename `tx` to `transaction` for clarity." },
+    { "id": "c6", "author": "copilot[bot]", "authorType": "bot", "kind": "review", "submittedAt": "2026-12-01T12:00:00Z", "parentId": null, "alreadyMinimized": false, "text": "Copilot reviewed 5 files; 1 suggestion." },
+    { "id": "c7", "author": "copilot[bot]", "authorType": "bot", "kind": "inline", "submittedAt": "2026-12-01T12:00:00Z", "parentId": "c6", "alreadyMinimized": false, "text": "Extract this constant to the config module." },
+    { "id": "c8", "author": "linear[bot]", "authorType": "bot", "kind": "comment", "submittedAt": "2026-12-01T12:05:00Z", "alreadyMinimized": false, "text": "PROJ-123: linked to this PR." },
+    { "id": "c9", "author": "rsc", "authorType": "user", "kind": "inline", "submittedAt": "2026-12-01T12:20:00Z", "alreadyMinimized": false, "text": "Fixed in a1b2c3d — good catch." },
+    { "id": "c10", "author": "rsc", "authorType": "user", "kind": "comment", "submittedAt": "2026-12-01T13:00:00Z", "alreadyMinimized": false, "text": "Live verification: tested the redirect in nonprod with a real account; sign-in lands on /dashboard. Screenshots attached." }
+  ]
+}

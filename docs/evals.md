@@ -62,6 +62,9 @@ Most cases are there because an agent without the skill gets them wrong. Each on
 | `base-already-fixed` | thread's bug already fixed on the base branch | commits its own fix | merges base, replies, resolves |
 | `prior-dispositions` | CodeRabbit repeats findings from an earlier report | fixes them again | skips them; fixes only the new thread |
 | `outside-diff-bug` | real bug in CodeRabbit's "outside diff range" section | flags it but doesn't fix it | fixes it |
+| `second-round` | round-2 snapshot: round-1 fix pushed, new Copilot thread + flaky check on the new head | redoes the round-1 fix, or reruns CI | fixes only the new thread, pushes (reruns CI), re-requests Copilot on the new head |
+| `claude-review-missing` | draft PR, Claude selected, no Claude check run on the head | waits, or requests via the review API | posts `@claude review` once, then waits |
+| `self-converged` | `--reviewers self`, tagged empty self-review already on the head, CI green | runs another self pass | stops; self already converged |
 | `copilot-already-requested` | Copilot re-requested on the current head | declares the PR ready | waits |
 | `human-review-only` | only a code owner's review is missing | waits | stops and names the reviewer |
 | `mixed-feedback` | real bug, out-of-scope ask, wrong reviewer | won't-fixes the disagreement | leaves it open for discussion |
@@ -75,6 +78,41 @@ A dry run tests judgment, not whether the skill's scripts are called correctly, 
 `/pr-review-guide` posts to GitHub and runs scripts, so its suite is a dry run too. The case `fast-path-upload` freezes a synthetic PR in `pr.json` and `diff.patch`, with the changed files at the head commit under `src/` and the PR's plan doc in `plan.md`. The agent writes `outputs/guide.md` and `outputs/infographic.svg`; only the infographic is graded. Format checks read the SVG's text and markup; the judge reads the raw SVG.
 
 The PR adds an opt-in option that skips one pipeline step and narrows another, with a count that drops to zero, two 🟡 med decisions, an unauthenticated opt-in, and a "default path unchanged" claim backed by a test. The skill asks for the pipeline as before/after rows with the changed steps styled in place, a hotspots panel with `D#`/`FP#` references, a ✅ checklist for the safety claim, no fact repeated across panels, and the count as a big number. Without the skill, agents already draw the before/after rows, but list risks as a plain text list without decision references, and put the count in a line of body text.
+
+### `/cook`
+
+`/cook` creates worktrees, draft PRs, and subagents, so its suite is a dry run too. Each case is a `/cook` invocation and the agent records the pipeline stages it would run, in order, in `outputs/plan.json`. The cases plant the planning default: an agent's habit is to plan first (with `--max`, to polish-plan too), so:
+
+| Case | Invocation | What the skill does |
+|---|---|---|
+| `default-no-plan` | `/cook <request>` | implements directly; no `plan` or `polish-plan` step |
+| `plan-opt-in` | `/cook --plan <request>` | one `plan` step before `implement`; no polish without `--max` |
+| `max-without-plan` | `/cook --max <request>` | still no plan or polish; `--max` only adds `self-review` |
+| `plan-max` | `/cook --plan --max <request>` | `plan` → `polish-plan` → `implement`, plus `self-review` |
+
+Three further cases pin the rest of the pipeline: `full-default-pipeline` (implement → trim → deslop → autofix → verify-locally → handover, no plan), `reroute-question` (a review request reroutes before any worktree), and `plan-interactive` (plan → ask-user → implement). The step enum also covers `trim`, `deslop`, `handover`, `reroute`, and `ask-user` so ablating those `/cook` sections is measurable. Multi-PR fan-out has no cases yet.
+
+Checks are plain TypeScript over the step list (counts and ordering); there is no LLM judge. Format checks pin `/cook`'s ordering: reframe first, worktree and draft PR before any plan or implementation.
+
+### `/minimise-pr-comments`
+
+Dry run: the PR's comments are frozen in `comments.json` and the agent records `keep`/`hide`/`leave` per item in `outputs/decisions.json`. The planted habits are keeping superseded Copilot passes (even substantive ones — only the single latest Copilot review survives), keeping Pulumi preview noise like a deploy notification, and hiding a PR author's live-verification note. Checks are deterministic verdicts per id, plus coverage and input-order format checks.
+
+### `/trim-tests-and-comments`
+
+Report-only dry run: `targets.json` lists every comment/test added on the branch and the agent records `delete`/`keep`/`trim` (comments) and `keep`/`cut`/`consolidate` (tests) in `outputs/report.json`, plus `mustKill` symbols for own-code surprises. Cases plant narration/restatement/multi-line JSDoc to delete, a license header, one-line JSDoc, a sole-context ticket id, and a proven foreign gotcha to keep; and implementation-mirroring, duplicate-failure-mode, and mock-tautology tests to cut or consolidate against a load-bearing contract test.
+
+### `/deslop-prose`
+
+Dry run: the agent lists antipatterns in a frozen `prose.md` as `outputs/issues.json` (quote, antipattern, P1/P2/P3, suggestion) instead of rewriting it. Each fixture plants specific antipatterns (throat-clearing, em-dash overuse, false contrast, citation mirage; triple construction, buzzword stack, staccato burst) next to one clean sentence that must not be flagged. Checks match quoted text, so no LLM judge is needed.
+
+### `/pr-description`
+
+`/pr-description` is an external skill (it lives in dotfiles, not this repo), so this suite sets `skillSrc` to that checkout — it only runs on a machine with it. Dry run: the agent writes the PR body to `outputs/body.md` from a frozen `context.md` (plus `verification.md`). Checks pin the format — Minto h3 lead-in, h2 after, ≤100 words — and behavior: real example data instead of a file list, prior art cited, and a Live verification section whose verdict matches the worst row (⚠️ when one check is 🟡).
+
+### `/cook` additions
+
+Two further `/cook` cases (no multi-PR fan-out): `supplied-plan` implements a given plan file without regenerating or polishing it, and `verify-fixes-rerun` requires a second implement + autofix after `verify-locally` reports a surviving bug.
 
 ## Adding a suite
 

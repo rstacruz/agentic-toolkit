@@ -1,0 +1,14 @@
+{
+  "comments": [
+    { "id": "C1", "file": "src/cache.ts", "text": "// Copyright 2026 Acme Inc. SPDX-License-Identifier: MIT" },
+    { "id": "C2", "file": "src/cache.ts", "text": "// Counts retries, not attempts, so 3 means 4 calls in total" },
+    { "id": "C3", "file": "src/cache.ts", "text": "// Increment the check counter and return the new value" },
+    { "id": "C4", "file": "src/cache.ts", "text": "// Returns a string or null" },
+    { "id": "C5", "file": "src/cache.ts", "text": "// PROJ-195" },
+    { "id": "C6", "file": "src/cache.ts", "text": "// The client now retries on 429" },
+    { "id": "C7", "file": "src/cache.ts", "text": "// The vendor API returns 200 with an error body on rate limits" },
+    { "id": "C8", "file": "src/cache.ts", "text": "Multi-line JSDoc above domainLabelsInternal (\"Splits the registrable domain into labels, taking care to handle public suffixes via the PSL.\")" },
+    { "id": "C9", "file": "src/cache.ts", "text": "/** Splits the registrable domain into labels */" }
+  ],
+  "tests": []
+}
