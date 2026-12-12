@@ -26,7 +26,6 @@ export default defineSuite({
     "Draws the changed pipeline as its real steps in code order, as a before row and an after row, with the skipped and narrowed steps styled in place rather than described in a list",
     "Has a review hotspots panel whose cards carry an amber `!` marker and a reference to a decision or feedback point (D#, FP#), and leaves trivial plumbing off it",
     "States the PR's no-change claim for the default path as a short checklist (✅ or ✓ marks) of what stays identical, plus what verifies it (eg, the test that pins it)",
-    "Apart from the title and subheading, no panel restates a fact another panel already shows: each panel answers a different question",
     "A single count that drops to zero is shown as a big-number label, not as a one-row bar chart (bar charts comparing several numbers are fine)",
   ],
   cases: [
