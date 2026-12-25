@@ -211,6 +211,9 @@ def implement() {
     # fresh subagent, so the implementer doesn't grade its own work
     subagent { verify-locally() }
     if (verify-locally() pushed fixes) { /atk-autofix }
+
+    # mark implementation done for /megacook monitoring (local commit, not pushed)
+    git commit --allow-empty -m "finish implementation"
 }
 ```
 
