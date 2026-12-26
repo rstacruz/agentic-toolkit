@@ -89,15 +89,13 @@ def implement() {
     implement the request
     commit && push
 
-    if (--max) { /atk-autofix --reviewers self }
-
     # ensure tests and comments are lean; use fresh subagent.
     # unattended runs skip its approval gate — the PR is the review surface
     subagent { apply /trim-tests-and-comments }
 
     deslop-prose()
 
-    /atk-autofix
+    if (--max) { /atk-autofix --reviewers self } else { /atk-autofix }
     # /atk-autofix polls CI, which can run long. Whatever happens, end
     # with a concrete report: files changed, test/type-check results, and
     # current CI state (pass/fail/pending — name what's still pending). A
