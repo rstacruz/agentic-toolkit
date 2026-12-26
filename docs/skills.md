@@ -4,7 +4,6 @@
 
 ```mermaid
 graph LR
-  cook["cook"] --> atk_plan["atk-plan"]
   atk_plan --> polish_plan["polish-plan"]
   atk_plan --> triangulate_plan["triangulate-plan"]
   atk_plan --> pr_risk_assessment["pr-risk-assessment"]
@@ -25,13 +24,13 @@ graph LR
   atk_code_review -.-> skimmable
 ```
 
-Solid edges trace `/cook`'s plan → implement → ship pipeline; dashed edges are optional dependencies, used when present.
+Solid edges trace the implement → ship pipeline; dashed edges are optional dependencies, used when present.
 
 ## Skills reference
 
 ### Orchestration
 
-- [`/cook`](../skills/cook/SKILL.md) — Runs an open-ended request through the whole pipeline unattended: plan → implement → polish → CI, in a worktree and branch with a draft PR
+- [`/cook`](../skills/cook/SKILL.md) — Runs an open-ended request through the whole pipeline unattended: implement → polish → CI, in a worktree and branch with a draft PR
 
 Cook runs under goal mode: `/goal /cook <request>` — the `/goal` wrapper keeps the run going until the request is done.
 
@@ -67,7 +66,7 @@ Used when present, with fallbacks otherwise:
 
 - `/pr-description` <sup>external</sup> — PR title/body guidelines for `/cook`; a plain summary is written when it is missing
 - `/impact-analysis` <sup>external</sup> — production-data estimates for `/cook`; the analysis is skipped when it is missing
-- [`/worktrunk`](https://github.com/max-sixty/worktrunk) <sup>external</sup> — worktree management for `/cook`'s implement-plan.md; plain `git worktree add` otherwise
+- [`/worktrunk`](https://github.com/max-sixty/worktrunk) <sup>external</sup> — worktree management for `/cook`'s `prepare-worktree()`; plain `git worktree add` otherwise
 - [`/skimmable`](https://github.com/rstacruz/skimmable) <sup>external</sup> — formatting guidelines for `/cook`, `/atk-plan`, and `/atk-code-review`
 
 ## Make them your own

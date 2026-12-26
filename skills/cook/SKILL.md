@@ -5,12 +5,8 @@ description: Attend to an open-ended request. Only use when user explicitly asks
 
 ## Goals
 
-Definition of done: an open-ended request delivered as a verified result via a plan → implement → polish pipeline.
+Definition of done: an open-ended request delivered as a verified result.
 
-- Plans:
-  - [ ] Plan created for human review
-  - [ ] Plan is in `/atk-plan` format (Implementation steps, Decisions, etc)
-  - [ ] Plan polished via `/polish-plan` (only with `--max`)
 - Code changes:
   - [ ] Worked on in a worktree (not the main working copy)
   - [ ] Worked on in a branch
@@ -26,22 +22,16 @@ Definition of done: an open-ended request delivered as a verified result via a p
 ## Input
 
 - `$request` - required
-- `$plan_file` - path to an existing plan; otherwise one is made first
 - Options:
-  - `--interactive` - pause for plan review before implementing; default is unattended
-  - `--skip-plan` - no need to plan
-  - `--max` - enable the extra rigor passes: `/polish-plan` and `/atk-autofix --reviewers self`. Off by default
+  - `--max` - enable the extra rigor pass: `/atk-autofix --reviewers self`. Off by default
 
 ## Skill dependencies
 
 Read these to understand context:
 
-- `/atk-plan`
-- `/polish-plan`
 - `/atk-autofix`
 - `/pr-description` - optional, external; PR title/description guidelines when available
 - `/worktrunk` - optional, external; used by prepare-worktree() when available
-- `<skill-dir>/implement-plan.md` - builds the PR graph, spawns unblocked PRs, monitors until all land
 - `/trim-tests-and-comments`
 - `/deslop-prose`
 - `/skimmable` - optional, external; formatting guidelines when available
@@ -53,38 +43,13 @@ Read these to understand context:
 Follow these instructions; do not assume tasks are too small.
 
 ```pseudocode
-begin({ $request, $plan_file, … }) {
-  # -- plan phase --
+begin({ $request, … }) {
   prepare-worktree()
   create-draft-pr()
 
-  unless (--skip-plan) {
-    if (sufficiently-scoped plan already exists in context or tickets) {
-      $plan_file ??= ingest from context
-    } else {
-      $plan_file ??= subagent(fork) { plan() }
-    }
-
-    # must return: plan file path, multi-PR (y/n)
-
-    if (--max) { /polish-plan }
-
-    # unattended runs skip this and continue
-    if (--interactive) { ask user: "Ready to implement?" }
-  }
-
   # -- implement phase --
-  if ($plan_file and it is split into multiple PRs) {
-      Close original PR
-      follow <skill-dir>/implement-plan.md
-      # that reference only waits for code to land, not CI — each spawned
-      # worker's #implement step must still run /atk-autofix (and
-      # /atk-autofix --reviewers self if --max) before this counts as "ready".
-      # Pass --max through to workers.
-  } else {
-      subagent { implement() }
-      # implement() can run long (/atk-autofix polls CI), up to 1h in some cases
-  }
+  subagent { implement() }
+  # implement() can run long (/atk-autofix polls CI), up to 1h in some cases
 
   # skip silently otherwise; see the `/impact-analysis` skill when available
   if (change affects behavior that production data can measure over the last 30 days) {
@@ -113,25 +78,6 @@ If pwd is:
 - Use the `/worktrunk` skill's `wt switch --create $branch-name` when available; otherwise `git worktree add`.
 - For branch name, use format `<handle>/<three-word-max>`, where `<handle>` is the user's GitHub login (eg, `gh api user -q .login`).
 
-### plan()
-
-```
-def plan($request) {
-    # plan and write to markdown file
-    /atk-plan $request
-
-    subagent { reformat plan to be /skimmable }
-    post-pr-comment()
-
-    return { plan_file, multi-PR: y/n }
-}
-```
-
-**post-pr-comment():**
-
-Post plan contents as comment on pull request. Wrap it in `### Plan (WIP): <short title> \n <short 1-sentence recap> \n \n <details><summary>Details</summary> ... </details>`.
-If a plan comment was posted before, edit the old comment.
-
 ### create-draft-pr()
 
 - Create an empty commit, push it, create draft PR
@@ -140,7 +86,7 @@ If a plan comment was posted before, edit the old comment.
 
 ```
 def implement() {
-    implement the plan
+    implement the request
     commit && push
 
     if (--max) { /atk-autofix --reviewers self }
@@ -200,7 +146,7 @@ Estimate how many production records the change affects, positively and negative
 ### write-handover()
 
 Write handover doc and leave it as a PR comment.
-Do not duplicate content already captured in other artifacts (specs, plans, ADRs, issues, commits, diffs). Reference them by path or URL instead.
+Do not duplicate content already captured in other artifacts (specs, tickets, ADRs, issues, commits, diffs). Reference them by path or URL instead.
 Include context that may not be there — eg, decisions done midway through implementation.
 Do not include context not relevant for continuing work. Eg: "state: draft", "CI green", "approval needed"
 
@@ -224,8 +170,5 @@ General format:
 - Use subagents liberally. Act as an orchestrator.
 - When invoking subagents, ask them to read this `/cook` skill so they understand context.
 - When invoking subagents, pass `--max` through if it was given.
-- Planning subagent:
-  - If using Claude Code: use *general-purpose* subagent with model=Opus
-  - If *agent="reviewer"* is available, use that
 - Trim tests / minimise subagent:
   - If *agent="sonic"* is available, use that
