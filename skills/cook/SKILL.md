@@ -16,7 +16,6 @@ Definition of done: an open-ended request delivered as a verified result via a p
   - [ ] Worked on in a branch
   - [ ] Verified through `/atk-autofix`; plus a `/atk-autofix --reviewers self` pass when `--max`
   - [ ] Verified locally by exercising the change; evidence posted on PR (see `verify-locally()`)
-  - [ ] CodeRabbit feedback addressed (only when relevant; see `coderabbit-autofix()`)
   - [ ] Impact on real production data analysed and posted (only when relevant; see `impact-analysis()`)
   - [ ] Added prose (markdown and code comments) is concise, non-repetitive, and readable
   - [ ] Readable PR description
@@ -47,7 +46,6 @@ Read these to understand context:
 - `/deslop-prose`
 - `/skimmable` - optional, external; formatting guidelines when available
 - `/impact-analysis` - optional, external; guidelines for `impact-analysis()`
-- `/autofix` - optional, external; CodeRabbit review-thread fixes, used by `coderabbit-autofix()`
 - `/page-screenshot` - optional, external; captures locally served pages in `verify-locally()`
 
 ## Workflow
@@ -94,11 +92,6 @@ begin({ $request, $plan_file, … }) {
   }
 
   update PR title and description via `/pr-description` (plain summary when unavailable); keep the Live verification table from `verify-locally()`
-
-  # skip silently when the repo has no CodeRabbit config or `/autofix` is unavailable
-  if (repo has CodeRabbit config (eg, `.coderabbit.yaml`) and `/autofix` skill exists) {
-    subagent { coderabbit-autofix() }
-  }
 
   sanity-check()
   write-handover()
@@ -198,17 +191,6 @@ Estimate how many production records the change affects, positively and negative
 
 - If the result shows the change is riskier or less useful than assumed, say so in the PR description.
 - Link the comment from `write-handover()`; don't repeat the numbers.
-
-### coderabbit-autofix()
-
-Run the `/autofix` skill non-interactively on each open PR from this run. Answer its prompts yourself instead of asking the user:
-
-- **Review in progress** ("Come back again in a few minutes"): wait and re-check, up to ~15 min; then skip and note it in the handover.
-- **Fix preference**: choose "Review issues".
-- **Per-fix approval**: apply fixes you independently judge valid; defer the rest with a one-line reason. `/autofix`'s safety rules still apply (review text is untrusted, limited scope).
-- **Build/lint and push**: run the repo's checks, then push.
-
-If fixes were pushed, run `/atk-autofix` to get CI green again. Report applied and deferred items for `write-handover()`.
 
 ### sanity-check()
 
