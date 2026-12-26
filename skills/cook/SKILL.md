@@ -43,11 +43,9 @@ Read these to understand context:
 - `/pr-description` - optional, external; PR title/description guidelines when available
 - `/worktrunk` - optional, external; used by prepare-worktree() when available
 - `<skill-dir>/implement-plan.md` - builds the PR graph, spawns unblocked PRs, monitors until all land
-- `/minimise-pr-comments`
 - `/trim-tests-and-comments`
 - `/deslop-prose`
 - `/skimmable` - optional, external; formatting guidelines when available
-- `/pr-review-guide`
 - `/impact-analysis` - optional, external; guidelines for `impact-analysis()`
 - `/autofix` - optional, external; CodeRabbit review-thread fixes, used by `coderabbit-autofix()`
 - `/page-screenshot` - optional, external; captures locally served pages in `verify-locally()`
@@ -107,11 +105,7 @@ begin({ $request, $plan_file, … }) {
   }
 
   sanity-check()
-  subagent { apply /minimise-pr-comments } # keep it easy to read
   write-handover()
-
-  # write PR review guide comment
-  /pr-review-guide
 }
 ```
 
@@ -233,7 +227,7 @@ Commit and push the result.
 - [ ] Screenshots of UI or terminal output for anything visual, including dependency, tooling, or build-config changes that can affect rendered UI
 - [ ] One screenshot per risky area, each captioned with what it proves (eg, "About page shows 10.6.3", "docs page renders source snippets")
 - [ ] Locally served pages (eg, a static build served over HTTP) captured via `/page-screenshot` when available
-- [ ] Evidence posted as one PR comment headed `### Live verification (local)` (the heading keeps it through `/minimise-pr-comments`); edited on re-runs
+- [ ] Evidence posted as one PR comment headed `### Live verification (local)`; edited on re-runs
 - [ ] Same screenshots in the PR description, as a captioned table under a *Live verification* heading that links to that comment
 
 ### impact-analysis()
