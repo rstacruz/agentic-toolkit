@@ -56,8 +56,6 @@ Follow these instructions; do not assume tasks are too small.
 
 ```pseudocode
 begin({ $request, $plan_file, … }) {
-  reroute-if-needed()
-
   reframe-request($request)
 
   # -- plan phase --
@@ -108,14 +106,6 @@ begin({ $request, $plan_file, … }) {
   write-handover()
 }
 ```
-
-### reroute-if-needed()
-
-This workflow is intended for shipping PRs.
-However, this skill tends to be requested for things better handled by other workflows. Pass it off if needed.
-
-- Short question --> answer right away
-- Review a pull request --> `/atk-code-review` skill
 
 ### prepare-worktree()
 
