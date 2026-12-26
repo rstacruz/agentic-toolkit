@@ -31,7 +31,7 @@ Solid edges trace `/cook`'s plan → implement → ship pipeline; dashed edges a
 
 ### Orchestration
 
-- [`/cook`](../skills/cook/SKILL.md) — Runs an open-ended request through the whole pipeline unattended: reframe → plan → implement → polish → CI, in a worktree and branch with a draft PR
+- [`/cook`](../skills/cook/SKILL.md) — Runs an open-ended request through the whole pipeline unattended: plan → implement → polish → CI, in a worktree and branch with a draft PR
 
 Cook runs under goal mode: `/goal /cook <request>` — the `/goal` wrapper keeps the run going until the request is done.
 

@@ -5,7 +5,7 @@ description: Attend to an open-ended request. Only use when user explicitly asks
 
 ## Goals
 
-Definition of done: an open-ended request delivered as a verified result via a reframe → plan → implement → polish pipeline.
+Definition of done: an open-ended request delivered as a verified result via a plan → implement → polish pipeline.
 
 - Plans:
   - [ ] Plan created for human review
@@ -56,8 +56,6 @@ Follow these instructions; do not assume tasks are too small.
 
 ```pseudocode
 begin({ $request, $plan_file, … }) {
-  reframe-request($request)
-
   # -- plan phase --
   prepare-worktree()
   create-draft-pr()
@@ -121,32 +119,6 @@ If pwd is:
 
 - Use the `/worktrunk` skill's `wt switch --create $branch-name` when available; otherwise `git worktree add`.
 - For branch name, use format `<handle>/<three-word-max>`, where `<handle>` is the user's GitHub login (eg, `gh api user -q .login`).
-
-### reframe-request($request)
-
-Build an understanding of the `$request` and reframe it for clarity.
-
-- Gather context: if the request points external sources (eg, Slack thread, Linear ticket), follow them.
-- Find sources: Look for sources that would be relevant to the task at hand (links, files, etc).
-
-Guidelines:
-
-- Do not infer a solution (unless solution is part of request).
-
-Example:
-
-```
-Remove the cancel button from the settings page.
-
-Relevant sources:
-- pages/Settings.tsx
-- components/Cancel.tsx
-- <https://...>
-- /path/to/external-files
-
-References:
-- <links to tickets, slack threads, etc>
-```
 
 ### plan()
 
