@@ -12,21 +12,21 @@ Use it with [Pi](https://pi.dev/), [OpenCode](https://opencode.ai). Claude Code,
 
 ## Cook it
 
-Start here. [`/cook`](https://github.com/rstacruz/agentic-toolkit/blob/main/skills/cook/SKILL.md) takes an open-ended request all the way to a landed PR — unattended.
+Start here. [`/cook-one`](https://github.com/rstacruz/agentic-toolkit/blob/main/skills/cook-one/SKILL.md) takes an open-ended request all the way to a landed PR — unattended.
 
 - Sets up a worktree + draft PR, then implements, polishes, and waits on CI
 - `--max` adds the extra rigor pass: `/atk-autofix --reviewers self`
 - Uses the other skills in this repo along the way (`/atk-code-review`, `/atk-autofix`, …), plus optional dependencies when you have them
 
-Recommended invocation: `/goal /cook <request>` — the `/goal` wrapper keeps the run going until the request is done, rather than stopping after the first reply.
+Recommended invocation: `/goal /cook-one <request>` — the `/goal` wrapper keeps the run going until the request is done, rather than stopping after the first reply.
 
 ```
-/goal /cook i want to implement config via c12 npm package
+/goal /cook-one i want to implement config via c12 npm package
 ```
 
 ## Doing it by hand
 
-Every step `/cook` automates can also be run yourself. See [skills/](skills/) and [`docs/skills.md`](./docs/skills.md) for the full skill reference.
+Every step `/cook-one` automates can also be run yourself. See [skills/](skills/) and [`docs/skills.md`](./docs/skills.md) for the full skill reference.
 
 ### Plan it
 

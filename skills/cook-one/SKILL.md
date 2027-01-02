@@ -1,6 +1,6 @@
 ---
-name: cook
-description: Attend to an open-ended request. Only use when user explicitly asks for this.
+name: cook-one
+description: Attend to an open-ended request as a single PR (worktree, implementation, local verification, evidence and handover). Usually spawned by /cook; use directly only when the user explicitly asks for /cook-one.
 ---
 
 ## Goals
@@ -15,6 +15,7 @@ Definition of done: an open-ended request delivered as a verified result.
   - [ ] Impact on real production data analysed and posted (only when relevant; see `impact-analysis()`)
   - [ ] Added prose (markdown and code comments) is concise, non-repetitive, and readable
   - [ ] Readable PR description
+  - [ ] Tiny review guide posted as a PR comment (when `/tiny-review-guide` is available; see `tiny-review-guide()`)
   - [ ] CI passing
 - Operational:
   - [ ] Orchestrated with subagents to keep a long-running high-level context window
@@ -37,6 +38,7 @@ Read these to understand context:
 - `/skimmable` - optional, external; formatting guidelines when available
 - `/impact-analysis` - optional, external; guidelines for `impact-analysis()`
 - `/page-screenshot` - optional, external; captures locally served pages in `verify-locally()`
+- `/tiny-review-guide` - optional, external; used by `tiny-review-guide()`
 
 ## Workflow
 
@@ -57,6 +59,9 @@ begin({ $request, … }) {
   }
 
   update PR title and description via `/pr-description` (plain summary when unavailable); keep the Live verification table from `verify-locally()`
+
+  # skip silently when the `/tiny-review-guide` skill is unavailable
+  tiny-review-guide()
 
   sanity-check()
   write-handover()
@@ -105,7 +110,7 @@ def implement() {
     subagent { verify-locally() }
     if (verify-locally() pushed fixes) { /atk-autofix }
 
-    # mark implementation done for /megacook monitoring (local commit, not pushed)
+    # mark implementation done for /cook monitoring (local commit, not pushed)
     git commit --allow-empty -m "finish implementation"
 }
 ```
@@ -135,6 +140,10 @@ Estimate how many production records the change affects, positively and negative
 
 - If the result shows the change is riskier or less useful than assumed, say so in the PR description.
 - Link the comment from `write-handover()`; don't repeat the numbers.
+
+### tiny-review-guide()
+
+When the external `/tiny-review-guide` skill is available, write a review guide for this PR, post it as a PR comment, and include it in your final response. Skip silently when the skill is unavailable.
 
 ### sanity-check()
 
@@ -166,7 +175,7 @@ General format:
 ## Guidelines
 
 - Use subagents liberally. Act as an orchestrator.
-- When invoking subagents, ask them to read this `/cook` skill so they understand context.
+- When invoking subagents, ask them to read this `/cook-one` skill so they understand context.
 - When invoking subagents, pass `--max` through if it was given.
 - Trim tests / minimise subagent:
   - If *agent="sonic"* is available, use that

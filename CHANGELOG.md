@@ -22,6 +22,7 @@
 
 ### Changed
 
+- Renamed `/cook` to `/cook-one`
 - `/atk-plan` risk lines now say what breaks if a decision is wrong, not why
   it's safe. The new evals caught plans doing the latter.
 - `/atk-plan` drops its Goals checklist and the "order the plan" line, which
